@@ -213,8 +213,19 @@ def management_credibility_dashboard(request):
     available_sectors = Company.objects.exclude(sector='').values_list('sector', flat=True).distinct()
     available_industries = Company.objects.exclude(industry='').values_list('industry', flat=True).distinct()
 
-    # Recent Forecast Comparisons table
+    # Forecast Comparisons table (Open / unconstrained like main dashboard)
     recent_comparisons = ForecastComparison.objects.select_related('forecast', 'forecast__company', 'forecast__document').all()
+    if query:
+        recent_comparisons = recent_comparisons.filter(
+            Q(forecast__company__name__icontains=query) |
+            Q(forecast__company__nse_symbol__icontains=query) |
+            Q(forecast__metric__icontains=query) |
+            Q(forecast__forecast_statement__icontains=query)
+        )
+    if sector_filter:
+        recent_comparisons = recent_comparisons.filter(forecast__company__sector__iexact=sector_filter)
+    if industry_filter:
+        recent_comparisons = recent_comparisons.filter(forecast__company__industry__iexact=industry_filter)
     if status_filter:
         recent_comparisons = recent_comparisons.filter(status__iexact=status_filter)
     if active_kpi_info:
@@ -223,7 +234,7 @@ def management_credibility_dashboard(request):
             comp_q |= Q(forecast__company__industry__icontains=kw) | Q(forecast__company__name__icontains=kw)
         recent_comparisons = recent_comparisons.filter(comp_q)
 
-    recent_comparisons = recent_comparisons[:35]
+    recent_comparisons = recent_comparisons.order_by('-forecast__financial_year', 'forecast__company__nse_symbol')
 
     return render(request, 'screener/management_credibility.html', {
         'scores': scores_qs,

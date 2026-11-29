@@ -87,135 +87,304 @@
     color: #94a3b8;
   }
 
-  /* Sticky Frozen Table Headers - Responsive System */
+  /* Open Table Layout - Keep all rows completely open like Main Dashboard */
+  .screener-results-card,
+  .screener-results-card.card {
+    overflow: visible !important;
+  }
+
+  @media (min-width: 992px) {
+    .screener-results-card,
+    .screener-results-card.card,
+    .screener-results-card .screener-table-responsive,
+    .table-responsive {
+      overflow: visible !important;
+    }
+  }
+
+  @media (max-width: 991px) {
+    .screener-results-card,
+    .screener-results-card.card {
+      overflow: visible !important;
+    }
+
+    .screener-results-card .screener-table-responsive,
+    .table-responsive {
+      overflow-x: auto !important;
+      overflow-y: visible !important;
+      max-height: none !important;
+      height: auto !important;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 12px;
+      position: relative;
+    }
+  }
+
   .screener-credibility-table,
   .screener-comparisons-table {
     border-collapse: separate;
     border-spacing: 0;
     width: 100%;
+    font-size: 0.84rem;
   }
 
-  /* Desktop Sticky Headers (Screen >= 992px) */
-  @media (min-width: 992px) {
-    .screener-results-card,
-    .screener-results-card .screener-table-responsive {
-      overflow: visible !important;
-    }
-
-    .screener-credibility-table thead.sticky-thead-light th {
-      position: sticky;
-      top: 0;
-      z-index: 1020;
-      background-color: #f1f5f9 !important;
-      color: #1e293b !important;
-      box-shadow: 0 3px 6px -1px rgba(0, 0, 0, 0.1);
-      border-bottom: 2px solid #cbd5e1 !important;
-      vertical-align: middle;
-      white-space: nowrap;
-      padding-top: 0.85rem;
-      padding-bottom: 0.85rem;
-    }
-
-    html[data-theme="dark"] .screener-credibility-table thead.sticky-thead-light th {
-      background-color: #0f172a !important;
-      color: #f1f5f9 !important;
-      border-bottom: 2px solid rgba(255, 255, 255, 0.15) !important;
-      box-shadow: 0 3px 6px -1px rgba(0, 0, 0, 0.4);
-    }
-
-    .screener-comparisons-table thead.sticky-thead-dark th {
-      position: sticky;
-      top: 0;
-      z-index: 1020;
-      background-color: #1e293b !important;
-      color: #f8fafc !important;
-      box-shadow: 0 3px 6px -1px rgba(0, 0, 0, 0.25);
-      border-bottom: 2px solid rgba(255, 255, 255, 0.2) !important;
-      vertical-align: middle;
-      white-space: nowrap;
-      padding-top: 0.85rem;
-      padding-bottom: 0.85rem;
-    }
-
-    html[data-theme="dark"] .screener-comparisons-table thead.sticky-thead-dark th {
-      background-color: #0f172a !important;
-      color: #f1f5f9 !important;
-      border-bottom: 2px solid rgba(255, 255, 255, 0.15) !important;
-    }
+  .screener-credibility-table th, .screener-credibility-table td,
+  .screener-comparisons-table th, .screener-comparisons-table td {
+    padding: 0.55rem 0.65rem !important;
+    vertical-align: middle;
   }
 
-  /* Mobile & Tablet Sticky Headers & Touch Layout (Screen < 992px) */
+  /* ==============================================================
+     1. FROZEN STICKY HEADERS (Top: 0)
+     Company, Sector / Industry, Total Guidance, Achieved, Delayed,
+     Avg Delay, Reliability %, AI Rating, Overall Score
+     ============================================================== */
+  .screener-credibility-table thead.sticky-thead-light th {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    background-color: #f1f5f9 !important;
+    color: #1e293b !important;
+    box-shadow: 0 3px 6px -1px rgba(0, 0, 0, 0.12);
+    border-bottom: 2px solid #cbd5e1 !important;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  html[data-theme="dark"] .screener-credibility-table thead.sticky-thead-light th {
+    background-color: #0f172a !important;
+    color: #f1f5f9 !important;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.15) !important;
+    box-shadow: 0 3px 6px -1px rgba(0, 0, 0, 0.45);
+  }
+
+  .screener-comparisons-table thead.sticky-thead-dark th {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    background-color: #1e293b !important;
+    color: #f8fafc !important;
+    box-shadow: 0 3px 6px -1px rgba(0, 0, 0, 0.25);
+    border-bottom: 2px solid rgba(255, 255, 255, 0.2) !important;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  html[data-theme="dark"] .screener-comparisons-table thead.sticky-thead-dark th {
+    background-color: #0f172a !important;
+    color: #f1f5f9 !important;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.15) !important;
+  }
+
+  /* ==============================================================
+     2. FROZEN COMPANY COLUMN (Left: 0 on Desktop & Mobile)
+     ============================================================== */
+  .screener-credibility-table th.col-company,
+  .screener-credibility-table td.col-company,
+  .screener-credibility-table th:first-child,
+  .screener-credibility-table td:first-child {
+    position: sticky !important;
+    left: 0 !important;
+    box-shadow: 4px 0 8px -2px rgba(0, 0, 0, 0.12) !important;
+    border-right: 2px solid #cbd5e1 !important;
+    min-width: 170px;
+    max-width: 250px;
+  }
+
+  /* Body data cell for frozen Company */
+  .screener-credibility-table tbody td.col-company,
+  .screener-credibility-table tbody td:first-child {
+    z-index: 25 !important;
+    background-color: #ffffff !important;
+  }
+
+  /* Hover effect on row keeps frozen Company column highlighted */
+  .screener-credibility-table tbody tr:hover td.col-company,
+  .screener-credibility-table tbody tr:hover td:first-child {
+    background-color: #f8fafc !important;
+  }
+
+  /* ==============================================================
+     3. CORNER INTERSECTION: Company Header Cell (Top: 0 & Left: 0)
+     ============================================================== */
+  .screener-credibility-table thead th.col-company,
+  .screener-credibility-table thead th:first-child {
+    position: sticky !important;
+    top: 0 !important;
+    left: 0 !important;
+    z-index: 1045 !important;
+    background-color: #f1f5f9 !important;
+    color: #1e293b !important;
+    border-bottom: 2px solid #cbd5e1 !important;
+    border-right: 2px solid #cbd5e1 !important;
+    box-shadow: 4px 3px 8px -2px rgba(0, 0, 0, 0.18) !important;
+  }
+
+  /* Dark Theme for Frozen Company Column & Corner Header */
+  html[data-theme="dark"] .screener-credibility-table th.col-company,
+  html[data-theme="dark"] .screener-credibility-table td.col-company,
+  html[data-theme="dark"] .screener-credibility-table th:first-child,
+  html[data-theme="dark"] .screener-credibility-table td:first-child {
+    border-right: 2px solid rgba(255, 255, 255, 0.18) !important;
+    box-shadow: 4px 0 8px -2px rgba(0, 0, 0, 0.45) !important;
+  }
+
+  html[data-theme="dark"] .screener-credibility-table tbody td.col-company,
+  html[data-theme="dark"] .screener-credibility-table tbody td:first-child {
+    background-color: #1e293b !important;
+    color: #f1f5f9 !important;
+  }
+
+  html[data-theme="dark"] .screener-credibility-table tbody tr:hover td.col-company,
+  html[data-theme="dark"] .screener-credibility-table tbody tr:hover td:first-child {
+    background-color: #273549 !important;
+  }
+
+  html[data-theme="dark"] .screener-credibility-table thead th.col-company,
+  html[data-theme="dark"] .screener-credibility-table thead th:first-child {
+    background-color: #0f172a !important;
+    color: #f1f5f9 !important;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.2) !important;
+    box-shadow: 4px 3px 8px -2px rgba(0, 0, 0, 0.55) !important;
+  }
+
+  /* Compact Two-Digit Number Columns: Total Guidance, Achieved, Delayed */
+  .screener-credibility-table th.col-guidance,
+  .screener-credibility-table td.col-guidance,
+  .screener-credibility-table th.col-achieved,
+  .screener-credibility-table td.col-achieved,
+  .screener-credibility-table th.col-delayed,
+  .screener-credibility-table td.col-delayed {
+    width: 65px !important;
+    min-width: 54px !important;
+    max-width: 72px !important;
+    padding-left: 0.25rem !important;
+    padding-right: 0.25rem !important;
+    text-align: center !important;
+    white-space: normal !important;
+    line-height: 1.15;
+  }
+
+  /* Sortable column header styling */
+  .screener-credibility-table th[data-sort],
+  .screener-comparisons-table th[data-sort] {
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.15s ease;
+  }
+
+  .screener-credibility-table th[data-sort]:hover {
+    background-color: #e2e8f0 !important;
+  }
+
+  html[data-theme="dark"] .screener-credibility-table th[data-sort]:hover {
+    background-color: #1e293b !important;
+  }
+
+  .screener-comparisons-table th[data-sort]:hover {
+    background-color: #334155 !important;
+  }
+
+  /* Autocomplete Advice Popover for Company Search */
+  .autocomplete-popover {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    border-radius: 12px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+    z-index: 2050;
+    max-height: 280px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  html[data-theme="dark"] .autocomplete-popover {
+    background: #1e293b;
+    border-color: rgba(255, 255, 255, 0.18);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+  }
+  .suggest-list {
+    list-style: none;
+    padding: 0.35rem;
+    margin: 0;
+  }
+  .suggest-item {
+    padding: 8px 12px;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: background 0.15s ease;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .suggest-item:hover, .suggest-item.active {
+    background: #f1f5f9;
+  }
+  html[data-theme="dark"] .suggest-item:hover, html[data-theme="dark"] .suggest-item.active {
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .suggest-name {
+    font-weight: 600;
+    font-size: 0.85rem;
+    color: #1e293b;
+  }
+  html[data-theme="dark"] .suggest-name {
+    color: #f1f5f9;
+  }
+  .suggest-industry {
+    font-size: 0.72rem;
+    color: #64748b;
+  }
+  html[data-theme="dark"] .suggest-industry {
+    color: #94a3b8;
+  }
+
+  .table-quick-search-box {
+    max-width: 320px;
+    width: 100%;
+  }
+
+  /* Mobile Layout Enhancements */
   @media (max-width: 991px) {
     .screener-results-card {
       padding: 0.85rem !important;
-      overflow: hidden !important;
+      overflow: visible !important;
     }
 
-    .screener-results-card .screener-table-responsive {
-      max-height: 70vh !important;
+    .screener-results-card .screener-table-responsive,
+    .table-responsive {
+      max-height: none !important;
+      height: auto !important;
       overflow-x: auto !important;
-      overflow-y: auto !important;
-      -webkit-overflow-scrolling: touch;
-      border-radius: 10px;
-      border: 1px solid rgba(0, 0, 0, 0.08);
-      position: relative;
+      overflow-y: visible !important;
     }
 
-    .screener-credibility-table thead.sticky-thead-light th,
-    .screener-comparisons-table thead.sticky-thead-dark th {
-      position: sticky !important;
-      top: 0 !important;
-      z-index: 1025 !important;
-      box-shadow: 0 3px 6px -1px rgba(0, 0, 0, 0.15) !important;
+    .screener-credibility-table,
+    .screener-comparisons-table {
+      font-size: 0.78rem !important;
+    }
+
+    .screener-credibility-table th, .screener-credibility-table td,
+    .screener-comparisons-table th, .screener-comparisons-table td {
+      padding: 0.4rem 0.45rem !important;
       white-space: nowrap;
     }
 
-    .screener-credibility-table thead.sticky-thead-light th {
-      background-color: #f1f5f9 !important;
-      color: #1e293b !important;
-      border-bottom: 2px solid #cbd5e1 !important;
-    }
-
-    html[data-theme="dark"] .screener-credibility-table thead.sticky-thead-light th {
-      background-color: #0f172a !important;
-      color: #f1f5f9 !important;
-      border-bottom: 2px solid rgba(255, 255, 255, 0.15) !important;
-    }
-
-    .screener-comparisons-table thead.sticky-thead-dark th {
-      background-color: #1e293b !important;
-      color: #f8fafc !important;
-      border-bottom: 2px solid rgba(255, 255, 255, 0.2) !important;
-    }
-
-    html[data-theme="dark"] .screener-comparisons-table thead.sticky-thead-dark th {
-      background-color: #0f172a !important;
-      color: #f1f5f9 !important;
-    }
-
-    /* Freeze the first column (Company Name) on mobile for easy navigation when scrolled right */
-    .screener-credibility-table th:first-child,
-    .screener-credibility-table td:first-child {
-      position: sticky !important;
-      left: 0 !important;
-      z-index: 1020 !important;
-      background-color: #ffffff !important;
-      box-shadow: 3px 0 6px -2px rgba(0, 0, 0, 0.1) !important;
-    }
-
-    .screener-credibility-table thead th:first-child {
-      z-index: 1030 !important;
-      background-color: #f1f5f9 !important;
-    }
-
-    html[data-theme="dark"] .screener-credibility-table th:first-child,
-    html[data-theme="dark"] .screener-credibility-table td:first-child {
-      background-color: #1e293b !important;
-      box-shadow: 3px 0 6px -2px rgba(0, 0, 0, 0.35) !important;
-    }
-
-    html[data-theme="dark"] .screener-credibility-table thead th:first-child {
-      background-color: #0f172a !important;
+    .screener-credibility-table th.col-guidance,
+    .screener-credibility-table td.col-guidance,
+    .screener-credibility-table th.col-achieved,
+    .screener-credibility-table td.col-achieved,
+    .screener-credibility-table th.col-delayed,
+    .screener-credibility-table td.col-delayed {
+      width: 50px !important;
+      min-width: 44px !important;
+      max-width: 58px !important;
+      padding-left: 0.15rem !important;
+      padding-right: 0.15rem !important;
+      font-size: 0.76rem !important;
     }
 
     /* Mobile modal responsiveness */
@@ -266,7 +435,7 @@
 {% endblock %}
 
 {% block content %}
-<div class="container py-4">
+<div class="container-fluid px-2 px-md-4 py-3">
 
   <!-- Header / Hero Section -->
   <div class="credibility-hero">
@@ -430,17 +599,23 @@
     </div>
   </div>
 
-  <!-- Search & Filter Controls -->
+  <!-- Search & Filter Controls (Dynamic Live Filtering - No Full Page Refresh) -->
   <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
-    <form method="get" class="row g-3">
-      <div class="col-md-3">
+    <form id="credibilityFilterForm" method="get" class="row g-3" onsubmit="return false;">
+      <div class="col-md-3 position-relative">
         <label class="form-label fw-bold small">Search Company</label>
-        <input type="text" name="q" value="{{ query }}" class="form-control rounded-3" placeholder="Company Name or NSE Symbol...">
+        <div class="input-group">
+          <span class="input-group-text bg-light border-end-0 text-muted"><i class="fas fa-search"></i></span>
+          <input type="text" id="companySearchInput" name="q" value="{{ query }}" class="form-control border-start-0 rounded-end-3" placeholder="Type 3+ letters to advise..." autocomplete="off">
+        </div>
+        <div id="companySuggestPopover" class="autocomplete-popover" style="display: none;">
+          <ul id="companySuggestList" class="suggest-list"></ul>
+        </div>
       </div>
 
       <div class="col-md-3">
         <label class="form-label fw-bold small">Sector</label>
-        <select name="sector" class="form-select rounded-3">
+        <select id="sectorSelect" name="sector" class="form-select rounded-3">
           <option value="">All Sectors</option>
           {% for s in available_sectors %}
             <option value="{{ s }}" {% if sector_filter == s %}selected{% endif %}>{{ s }}</option>
@@ -450,7 +625,7 @@
 
       <div class="col-md-2">
         <label class="form-label fw-bold small">Status</label>
-        <select name="status" class="form-select rounded-3">
+        <select id="statusSelect" name="status" class="form-select rounded-3">
           <option value="">All Statuses</option>
           <option value="achieved" {% if status_filter == 'achieved' %}selected{% endif %}>Achieved</option>
           <option value="partially_achieved" {% if status_filter == 'partially_achieved' %}selected{% endif %}>Partially Achieved</option>
@@ -461,47 +636,56 @@
 
       <div class="col-md-2">
         <label class="form-label fw-bold small">Min Score</label>
-        <input type="number" name="min_score" value="{{ min_score }}" class="form-control rounded-3" placeholder="e.g. 75">
+        <input type="number" id="minScoreInput" name="min_score" value="{{ min_score }}" class="form-control rounded-3" placeholder="e.g. 75">
       </div>
 
       <div class="col-md-2 d-flex align-items-end gap-2">
-        <button type="submit" class="btn btn-primary rounded-3 w-100 fw-bold">
+        <button type="button" id="applyFilterBtn" class="btn btn-primary rounded-3 w-100 fw-bold">
           <i class="fas fa-filter me-1"></i> Filter
         </button>
-        <a href="{% url 'screener:management_credibility' %}" class="btn btn-outline-secondary rounded-3" title="Reset">
+        <button type="button" id="resetFilterBtn" class="btn btn-outline-secondary rounded-3" title="Reset Filters">
           <i class="fas fa-undo"></i>
-        </a>
+        </button>
       </div>
     </form>
   </div>
 
   <!-- Management Reliability Score Table -->
   <div class="card border-0 shadow-sm rounded-4 p-4 mb-5 screener-results-card">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-      <h4 class="fw-extrabold mb-0">Company Reliability Rankings</h4>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div class="d-flex align-items-center gap-2">
+        <h4 class="fw-extrabold mb-0">Company Reliability Rankings</h4>
+        <span class="badge bg-primary-subtle text-primary fw-bold" id="rankingsCountBadge">{{ scores|length }} Companies</span>
+      </div>
       <span class="badge bg-secondary-subtle text-secondary fw-semibold"><i class="fas fa-file-contract me-1"></i> Audited Corporate Filings</span>
     </div>
 
     <div class="table-responsive screener-table-responsive">
-      <table class="table table-hover align-middle screener-credibility-table">
+      <table class="table table-hover align-middle screener-credibility-table" id="rankingsTable">
         <thead class="table-light sticky-thead-light">
           <tr>
-            <th>Company</th>
-            <th>Sector / Industry</th>
-            <th class="text-center">Total Guidance</th>
-            <th class="text-center">Achieved</th>
-            <th class="text-center">Delayed</th>
-            <th class="text-center">Avg Delay</th>
-            <th class="text-center">Reliability %</th>
-            <th class="text-center">AI Rating</th>
-            <th class="text-end">Overall Score</th>
+            <th class="col-company" data-sort="company">Company <i class="fas fa-sort ms-1 text-muted opacity-50"></i></th>
+            <th data-sort="sector">Sector / Industry <i class="fas fa-sort ms-1 text-muted opacity-50"></i></th>
+            <th class="text-center col-guidance" data-sort="guidance" title="Total Guidance">Total<br>Guidance <i class="fas fa-sort text-muted opacity-50"></i></th>
+            <th class="text-center col-achieved" data-sort="achieved" title="Achieved Guidance">Achieved <i class="fas fa-sort text-muted opacity-50"></i></th>
+            <th class="text-center col-delayed" data-sort="delayed" title="Delayed Guidance">Delayed <i class="fas fa-sort text-muted opacity-50"></i></th>
+            <th class="text-center" data-sort="delay">Avg Delay <i class="fas fa-sort ms-1 text-muted opacity-50"></i></th>
+            <th class="text-center" data-sort="reliability">Reliability % <i class="fas fa-sort ms-1 text-muted opacity-50"></i></th>
+            <th class="text-center" data-sort="rating">AI Rating <i class="fas fa-sort ms-1 text-muted opacity-50"></i></th>
+            <th class="text-end" data-sort="score">Overall Score <i class="fas fa-sort ms-1 text-muted opacity-50"></i></th>
           </tr>
         </thead>
         <tbody>
           {% for item in scores %}
-          <tr>
-            <td>
-              <a href="{% url 'screener:company_detail' item.company.nse_symbol %}" class="fw-bold text-decoration-none text-dark fs-6">
+          <tr data-company="{{ item.company.name|lower }}"
+              data-symbol="{{ item.company.nse_symbol|lower }}"
+              data-sector="{{ item.company.sector|lower }}"
+              data-industry="{{ item.company.industry|lower }}"
+              data-score="{{ item.overall_score }}"
+              data-achieved="{{ item.achieved_count }}"
+              data-delayed="{{ item.delayed_count }}">
+            <td class="col-company">
+              <a href="/screener/{{ item.company.nse_symbol }}/" class="fw-bold text-decoration-none text-dark fs-6">
                 {{ item.company.name }}
               </a>
               <span class="badge bg-light text-primary border ms-1">{{ item.company.nse_symbol }}</span>
@@ -510,12 +694,12 @@
               <div class="fw-semibold text-secondary small">{{ item.company.industry|default:"Conglomerate" }}</div>
               <div class="extra-small text-muted">{{ item.company.sector|default:"General" }}</div>
             </td>
-            <td class="text-center fw-bold">{{ item.total_forecasts }}</td>
-            <td class="text-center">
-              <span class="badge bg-success-subtle text-success fw-bold">{{ item.achieved_count }}</span>
+            <td class="text-center col-guidance fw-bold">{{ item.total_forecasts }}</td>
+            <td class="text-center col-achieved">
+              <span class="badge bg-success-subtle text-success fw-bold px-1 py-1" style="min-width: 26px;">{{ item.achieved_count }}</span>
             </td>
-            <td class="text-center">
-              <span class="badge bg-warning-subtle text-warning fw-bold">{{ item.delayed_count }}</span>
+            <td class="text-center col-delayed">
+              <span class="badge bg-warning-subtle text-warning fw-bold px-1 py-1" style="min-width: 26px;">{{ item.delayed_count }}</span>
             </td>
             <td class="text-center text-muted fs-7">{{ item.avg_delay_months }} months</td>
             <td class="text-center fw-extrabold text-primary">{{ item.reliability_score_percent }}%</td>
@@ -547,7 +731,7 @@
                         data-cap="{{ item.display_score_capital_allocation|floatformat:1 }}"
                         data-growth="{{ item.display_score_growth_opportunities|floatformat:1 }}"
                         data-gov="{{ item.display_score_governance|floatformat:1 }}"
-                        data-url="{% url 'screener:company_detail' item.company.nse_symbol %}"
+                        data-url="/screener/{{ item.company.nse_symbol }}/"
                         title="Click to view 100-Point Fundamental Evaluation Breakdown">
                   <div class="score-pill {% if item.overall_score >= 80 %}score-high{% elif item.overall_score >= 60 %}score-moderate{% else %}score-low{% endif %}">
                     {{ item.overall_score }}
@@ -568,32 +752,40 @@
 
   <!-- Detailed Guidance Statement Comparisons -->
   <div class="card border-0 shadow-sm rounded-4 p-4 screener-results-card">
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
       <div>
-        <h4 class="fw-extrabold mb-1">Recent Management Guidance Comparisons</h4>
-        <p class="text-muted small mb-0">Direct extraction from Annual Reports, Investor Presentations & Concall Transcripts</p>
+        <div class="d-flex align-items-center gap-2">
+          <h4 class="fw-extrabold mb-0">Management Guidance Comparisons</h4>
+          <span class="badge bg-info-subtle text-info-emphasis fw-bold">{{ recent_comparisons|length }} Statements</span>
+        </div>
+        <p class="text-muted small mb-0">Complete historical extraction from Annual Reports, Investor Presentations & Concall Transcripts</p>
       </div>
+      <span class="badge bg-secondary-subtle text-secondary fw-semibold"><i class="fas fa-file-invoice me-1"></i> Guidance vs Actuals</span>
     </div>
 
     <div class="table-responsive screener-table-responsive">
-      <table class="table table-striped table-hover align-middle screener-comparisons-table">
+      <table class="table table-striped table-hover align-middle screener-comparisons-table" id="comparisonsTable">
         <thead class="table-dark sticky-thead-dark">
           <tr>
-            <th>FY</th>
-            <th>Company</th>
-            <th>Metric & Forecast Statement</th>
-            <th>Target vs Actual</th>
-            <th>Source Document</th>
-            <th>Status</th>
-            <th>Confidence</th>
+            <th data-sort="fy">FY <i class="fas fa-sort ms-1 text-white-50"></i></th>
+            <th data-sort="symbol">Company <i class="fas fa-sort ms-1 text-white-50"></i></th>
+            <th data-sort="metric">Metric & Forecast Statement <i class="fas fa-sort ms-1 text-white-50"></i></th>
+            <th data-sort="target">Target vs Actual <i class="fas fa-sort ms-1 text-white-50"></i></th>
+            <th data-sort="source">Source Document <i class="fas fa-sort ms-1 text-white-50"></i></th>
+            <th data-sort="status">Status <i class="fas fa-sort ms-1 text-white-50"></i></th>
+            <th class="text-center" data-sort="confidence">Confidence <i class="fas fa-sort ms-1 text-white-50"></i></th>
           </tr>
         </thead>
         <tbody>
           {% for comp in recent_comparisons %}
-          <tr>
+          <tr data-company="{{ comp.forecast.company.name|lower }}"
+              data-symbol="{{ comp.forecast.company.nse_symbol|lower }}"
+              data-sector="{{ comp.forecast.company.sector|lower }}"
+              data-metric="{{ comp.forecast.metric|lower }}"
+              data-status="{{ comp.status|lower }}">
             <td class="fw-bold">{{ comp.forecast.financial_year }}</td>
             <td>
-              <a href="{% url 'screener:company_detail' comp.forecast.company.nse_symbol %}" class="fw-bold text-decoration-none">
+              <a href="/screener/{{ comp.forecast.company.nse_symbol }}/" class="fw-bold text-decoration-none">
                 {{ comp.forecast.company.nse_symbol }}
               </a>
             </td>
@@ -637,7 +829,7 @@
                 <span class="status-badge status-pending"><i class="fas fa-spinner"></i> Pending</span>
               {% endif %}
             </td>
-            <td class="fw-bold text-muted fs-7">{{ comp.confidence_score }}%</td>
+            <td class="text-center fw-bold text-muted fs-7">{{ comp.confidence_score }}%</td>
           </tr>
           {% empty %}
           <tr>
@@ -918,6 +1110,415 @@
         }
       });
     }
+
+    // Dashboard-style table column sorting
+    document.querySelectorAll('.screener-credibility-table, .screener-comparisons-table').forEach(table => {
+      const headers = table.querySelectorAll('th[data-sort]');
+      const tbody = table.querySelector('tbody');
+      if (!tbody) return;
+
+      headers.forEach(header => {
+        header.addEventListener('click', () => {
+          const sortType = header.dataset.sort;
+          const direction = header.classList.contains('asc') ? 'desc' : 'asc';
+
+          // Reset all headers in THIS table
+          headers.forEach(h => {
+            h.classList.remove('asc', 'desc');
+            const icon = h.querySelector('i');
+            if (icon) {
+              const isDark = table.classList.contains('screener-comparisons-table');
+              icon.className = isDark ? 'fas fa-sort ms-1 text-white-50' : 'fas fa-sort ms-1 text-muted opacity-50';
+            }
+          });
+
+          // Update current header
+          header.classList.add(direction);
+          const activeIcon = header.querySelector('i');
+          if (activeIcon) {
+            activeIcon.className = `fas fa-sort-${direction === 'asc' ? 'up' : 'down'} ms-1 text-primary`;
+          }
+
+          const rows = Array.from(tbody.querySelectorAll('tr'));
+          const dataRows = rows.filter(row => !row.querySelector('td[colspan]'));
+          const emptyRow = rows.find(row => row.querySelector('td[colspan]'));
+
+          const headersList = Array.from(table.querySelectorAll('thead th'));
+          const colIndex = headersList.findIndex(h => h.dataset.sort === sortType);
+          if (colIndex === -1) return;
+
+          const sortedRows = dataRows.sort((a, b) => {
+            const cellA = a.children[colIndex];
+            const cellB = b.children[colIndex];
+            let textA = cellA ? cellA.textContent.trim() : '';
+            let textB = cellB ? cellB.textContent.trim() : '';
+
+            // Clean numeric values (e.g. percentages, counts, scores, months)
+            const cleanA = textA.replace(/[^0-9.-]+/g, '');
+            const cleanB = textB.replace(/[^0-9.-]+/g, '');
+            const numA = parseFloat(cleanA);
+            const numB = parseFloat(cleanB);
+
+            if (!isNaN(numA) && !isNaN(numB) && cleanA !== '' && cleanB !== '') {
+              return direction === 'asc' ? numA - numB : numB - numA;
+            }
+            return direction === 'asc' ? textA.localeCompare(textB) : textB.localeCompare(textA);
+          });
+
+          // Reorder in DOM
+          const fragment = document.createDocumentFragment();
+          sortedRows.forEach(row => fragment.appendChild(row));
+          if (emptyRow) fragment.appendChild(emptyRow);
+          tbody.innerHTML = '';
+          tbody.appendChild(fragment);
+        });
+      });
+    });
+
+    // ================================================================
+    // LIVE DYNAMIC FILTERING & COMPANY ADVISE (NO FULL PAGE REFRESH)
+    // ================================================================
+    const companyInput = document.getElementById('companySearchInput');
+    const suggestPopover = document.getElementById('companySuggestPopover');
+    const suggestList = document.getElementById('companySuggestList');
+    const sectorSelect = document.getElementById('sectorSelect');
+    const statusSelect = document.getElementById('statusSelect');
+    const minScoreInput = document.getElementById('minScoreInput');
+    const filterForm = document.getElementById('credibilityFilterForm');
+    const applyFilterBtn = document.getElementById('applyFilterBtn');
+    const resetFilterBtn = document.getElementById('resetFilterBtn');
+
+    let suggestDebounce = null;
+    let liveFilterDebounce = null;
+    let filterAbortController = null;
+
+    // Instant local client-side filter
+    function filterTablesLocally(q, sector, status, minScore) {
+      const qLower = (q || '').toLowerCase().trim();
+      const sectorLower = (sector || '').toLowerCase().trim();
+      const statusLower = (status || '').toLowerCase().trim();
+      const minScoreVal = minScore && !isNaN(minScore) ? parseFloat(minScore) : null;
+
+      // Filter Company Reliability Rankings Table
+      const rankRows = document.querySelectorAll('#rankingsTable tbody tr');
+      let visibleRankCount = 0;
+      rankRows.forEach(row => {
+        if (row.querySelector('td[colspan]')) return;
+        const comp = row.dataset.company || '';
+        const sym = row.dataset.symbol || '';
+        const rowSector = row.dataset.sector || '';
+        const rowInd = row.dataset.industry || '';
+        const score = parseFloat(row.dataset.score) || 0;
+        const achieved = parseInt(row.dataset.achieved) || 0;
+        const delayed = parseInt(row.dataset.delayed) || 0;
+
+        let match = true;
+        if (qLower) {
+          match = match && (comp.includes(qLower) || sym.includes(qLower));
+        }
+        if (sectorLower) {
+          match = match && (rowSector === sectorLower || rowInd.includes(sectorLower));
+        }
+        if (minScoreVal !== null) {
+          match = match && (score >= minScoreVal);
+        }
+        if (statusLower) {
+          if (statusLower === 'achieved') match = match && (achieved > 0);
+          else if (statusLower === 'delayed') match = match && (delayed > 0);
+          else if (statusLower === 'partially_achieved') match = match && (achieved > 0);
+        }
+
+        row.style.display = match ? '' : 'none';
+        if (match) visibleRankCount++;
+      });
+
+      const rankBadge = document.getElementById('rankingsCountBadge');
+      if (rankBadge) {
+        rankBadge.textContent = visibleRankCount + (visibleRankCount === 1 ? ' Company' : ' Companies');
+      }
+
+      // Filter Guidance Comparisons Table
+      const compRows = document.querySelectorAll('#comparisonsTable tbody tr');
+      let visibleCompCount = 0;
+      compRows.forEach(row => {
+        if (row.querySelector('td[colspan]')) return;
+        const comp = row.dataset.company || '';
+        const sym = row.dataset.symbol || '';
+        const rowSector = row.dataset.sector || '';
+        const metric = row.dataset.metric || '';
+        const rowStatus = row.dataset.status || '';
+
+        let match = true;
+        if (qLower) {
+          match = match && (comp.includes(qLower) || sym.includes(qLower) || metric.includes(qLower));
+        }
+        if (sectorLower) {
+          match = match && (rowSector === sectorLower);
+        }
+        if (statusLower) {
+          match = match && (rowStatus === statusLower);
+        }
+
+        row.style.display = match ? '' : 'none';
+        if (match) visibleCompCount++;
+      });
+
+      const compBadge = document.querySelectorAll('.screener-results-card .badge.bg-info-subtle')[0];
+      if (compBadge) {
+        compBadge.textContent = visibleCompCount + (visibleCompCount === 1 ? ' Statement' : ' Statements');
+      }
+    }
+
+    // Apply filters smoothly without page refresh
+    function triggerFilter(immediate = false) {
+      const q = companyInput ? companyInput.value.trim() : '';
+      const sector = sectorSelect ? sectorSelect.value.trim() : '';
+      const status = statusSelect ? statusSelect.value.trim() : '';
+      const minScore = minScoreInput ? minScoreInput.value.trim() : '';
+
+      // Instant 0ms visual update in DOM
+      filterTablesLocally(q, sector, status, minScore);
+
+      // Debounced background sync for stat cards and URL query params
+      clearTimeout(liveFilterDebounce);
+      const delay = immediate ? 0 : 250;
+
+      liveFilterDebounce = setTimeout(async () => {
+        const params = new URLSearchParams();
+        if (q) params.set('q', q);
+        if (sector) params.set('sector', sector);
+        if (status) params.set('status', status);
+        if (minScore) params.set('min_score', minScore);
+
+        const newUrl = window.location.pathname + (params.toString() ? '?' + params.toString() : '');
+        window.history.replaceState(null, '', newUrl);
+
+        if (filterAbortController) filterAbortController.abort();
+        filterAbortController = new AbortController();
+
+        try {
+          const resp = await fetch(newUrl, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            signal: filterAbortController.signal
+          });
+          if (!resp.ok) return;
+          const htmlText = await resp.text();
+          const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+
+          // Sync Stat Cards
+          const newCards = doc.querySelectorAll('.stat-card');
+          const curCards = document.querySelectorAll('.stat-card');
+          if (newCards.length === curCards.length) {
+            curCards.forEach((c, i) => { c.innerHTML = newCards[i].innerHTML; });
+          }
+
+          // Sync Rankings Table
+          const newRankTbody = doc.querySelector('#rankingsTable tbody');
+          const curRankTbody = document.querySelector('#rankingsTable tbody');
+          if (newRankTbody && curRankTbody) {
+            curRankTbody.innerHTML = newRankTbody.innerHTML;
+          }
+
+          // Sync Comparisons Table
+          const newCompTbody = doc.querySelector('#comparisonsTable tbody');
+          const curCompTbody = document.querySelector('#comparisonsTable tbody');
+          if (newCompTbody && curCompTbody) {
+            curCompTbody.innerHTML = newCompTbody.innerHTML;
+          }
+
+          // Re-apply current local filter so view stays in sync
+          const curQ = companyInput ? companyInput.value.trim() : '';
+          const curSec = sectorSelect ? sectorSelect.value.trim() : '';
+          const curStat = statusSelect ? statusSelect.value.trim() : '';
+          const curMin = minScoreInput ? minScoreInput.value.trim() : '';
+          filterTablesLocally(curQ, curSec, curStat, curMin);
+          syncStickyTableHeaders();
+
+        } catch (err) {
+          if (err.name !== 'AbortError') console.error('Filter sync error:', err);
+        }
+      }, delay);
+    }
+
+    // 1. Company Search Input: 3-letter advice and live filter
+    if (companyInput && suggestPopover && suggestList) {
+      companyInput.addEventListener('input', function () {
+        const query = companyInput.value.trim();
+
+        // Live filter as you type (no need to press button)
+        triggerFilter(false);
+
+        // Advise after typing 3 letters
+        clearTimeout(suggestDebounce);
+        if (query.length < 3) {
+          suggestPopover.style.display = 'none';
+          suggestList.innerHTML = '';
+          return;
+        }
+
+        suggestDebounce = setTimeout(async () => {
+          try {
+            const resp = await fetch(`/screener/api/suggest/?q=${encodeURIComponent(query)}`);
+            if (!resp.ok) return;
+            const data = await resp.json();
+
+            suggestList.innerHTML = '';
+            if (!data || data.length === 0) {
+              suggestPopover.style.display = 'none';
+              return;
+            }
+
+            data.slice(0, 8).forEach(item => {
+              const li = document.createElement('li');
+              li.className = 'suggest-item';
+              li.innerHTML = `
+                <div>
+                  <div class="suggest-name">${item.name}</div>
+                  <span class="suggest-industry">${item.industry || ''}</span>
+                </div>
+                <div>
+                  <span class="badge bg-primary-subtle text-primary fw-bold">${item.nse_symbol}</span>
+                </div>
+              `;
+              li.addEventListener('click', function () {
+                companyInput.value = item.nse_symbol;
+                suggestPopover.style.display = 'none';
+                triggerFilter(true);
+              });
+              suggestList.appendChild(li);
+            });
+            suggestPopover.style.display = 'block';
+          } catch (e) {
+            console.error('Company suggestion error:', e);
+          }
+        }, 150);
+      });
+
+      // Close suggest on outside click
+      document.addEventListener('click', function (e) {
+        if (!companyInput.contains(e.target) && !suggestPopover.contains(e.target)) {
+          suggestPopover.style.display = 'none';
+        }
+      });
+
+      // Escape / Enter
+      companyInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          suggestPopover.style.display = 'none';
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          suggestPopover.style.display = 'none';
+          triggerFilter(true);
+        }
+      });
+    }
+
+    // 2. Sector dropdown change: filter immediately without pressing button
+    if (sectorSelect) {
+      sectorSelect.addEventListener('change', () => triggerFilter(true));
+    }
+
+    // 3. Status dropdown change: filter immediately without pressing button
+    if (statusSelect) {
+      statusSelect.addEventListener('change', () => triggerFilter(true));
+    }
+
+    // 4. Min Score change: filter immediately without pressing button
+    if (minScoreInput) {
+      minScoreInput.addEventListener('input', () => triggerFilter(false));
+      minScoreInput.addEventListener('change', () => triggerFilter(true));
+    }
+
+    // 5. Filter button click or form submit: do NOT refresh page
+    if (filterForm) {
+      filterForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        triggerFilter(true);
+      });
+    }
+    if (applyFilterBtn) {
+      applyFilterBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        triggerFilter(true);
+      });
+    }
+
+    // 6. Reset button: reset inputs and filter without page refresh
+    if (resetFilterBtn) {
+      resetFilterBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        if (companyInput) companyInput.value = '';
+        if (sectorSelect) sectorSelect.value = '';
+        if (statusSelect) statusSelect.value = '';
+        if (minScoreInput) minScoreInput.value = '';
+        if (suggestPopover) suggestPopover.style.display = 'none';
+        triggerFilter(true);
+      });
+    }
+
+    // ================================================================
+    // DYNAMIC STICKY TABLE HEADER FREEZE (DESKTOP & MOBILE)
+    // Ensures headers remain 100% frozen when scrolling companies
+    // ================================================================
+    let isCssStickyWorking = false;
+    function checkCssStickySupport() {
+      const table = document.getElementById('rankingsTable');
+      if (!table) return;
+      const container = table.closest('.screener-table-responsive');
+      if (!container) return;
+      const style = window.getComputedStyle(container);
+      isCssStickyWorking = (style.overflowX === 'visible');
+    }
+
+    function syncStickyTableHeaders() {
+      if (isCssStickyWorking) return; // Pure CSS sticky works natively when overflow is visible
+
+      ['rankingsTable', 'comparisonsTable'].forEach(tableId => {
+        const table = document.getElementById(tableId);
+        if (!table) return;
+
+        const thead = table.querySelector('thead');
+        if (!thead) return;
+
+        const tableRect = table.getBoundingClientRect();
+        const theadHeight = thead.offsetHeight || 42;
+
+        if (tableRect.top < 0 && tableRect.bottom > theadHeight) {
+          const maxTranslate = tableRect.height - theadHeight;
+          const translateY = Math.min(-tableRect.top, maxTranslate);
+          
+          const ths = thead.querySelectorAll('th');
+          ths.forEach(th => {
+            th.style.transform = `translate3d(0, ${translateY}px, 0)`;
+          });
+        } else {
+          const ths = thead.querySelectorAll('th');
+          ths.forEach(th => {
+            th.style.transform = '';
+          });
+        }
+      });
+    }
+
+    let rAFSticky = null;
+    function onScrollOrTouch() {
+      if (rAFSticky) return;
+      rAFSticky = requestAnimationFrame(() => {
+        syncStickyTableHeaders();
+        rAFSticky = null;
+      });
+    }
+
+    window.addEventListener('scroll', onScrollOrTouch, { passive: true });
+    document.addEventListener('scroll', onScrollOrTouch, { passive: true });
+    window.addEventListener('touchmove', onScrollOrTouch, { passive: true });
+    window.addEventListener('resize', () => {
+      checkCssStickySupport();
+      onScrollOrTouch();
+    }, { passive: true });
+
+    checkCssStickySupport();
+    syncStickyTableHeaders();
 
   </script>
 
