@@ -103,28 +103,15 @@
         box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
     }
 
-    /* Fixed / Frozen Column 1: Buy/Sell */
+    /* Normal Scrollable Column: Buy/Sell */
     .portfolio-table .col-action {
         width: 56px;
         min-width: 56px;
         max-width: 56px;
         text-align: center;
     }
-    .portfolio-table th.col-action,
-    .portfolio-table td.col-action {
-        position: sticky;
-        left: 0;
-    }
-    .portfolio-table thead th.col-action {
-        z-index: 1030;
-        background-color: #f8f9fa !important;
-    }
-    .portfolio-table tbody td.col-action {
-        z-index: 20;
-        background-color: #ffffff;
-    }
 
-    /* Fixed / Frozen Column 2: Instrument */
+    /* Fixed / Frozen Column: Instrument */
     .portfolio-table .col-instrument {
         min-width: 170px;
         max-width: 220px;
@@ -133,12 +120,12 @@
     .portfolio-table th.col-instrument,
     .portfolio-table td.col-instrument {
         position: sticky;
-        left: 56px;
+        left: 0;
         box-shadow: 4px 0 6px -2px rgba(0, 0, 0, 0.08);
         border-right: 2px solid #dee2e6 !important;
     }
     .portfolio-table thead th.col-instrument {
-        z-index: 1030;
+        z-index: 1020;
         background-color: #f8f9fa !important;
     }
     .portfolio-table tbody td.col-instrument {
@@ -155,28 +142,24 @@
         vertical-align: middle;
     }
 
-    /* Hover effect for fixed columns */
-    .portfolio-table tbody tr:hover td.col-action,
+    /* Hover effect for fixed Instrument column */
     .portfolio-table tbody tr:hover td.col-instrument {
         background-color: #f1f5f9;
     }
 
-    /* Dark theme support for fixed columns */
-    html[data-theme="dark"] .portfolio-table thead th.col-action,
+    /* Dark theme support for fixed Instrument column */
     html[data-theme="dark"] .portfolio-table thead th.col-instrument {
         background-color: var(--global-dark-bg, #0f172a) !important;
         color: var(--global-dark-text, #f1f5f9) !important;
         border-right: 2px solid rgba(255, 255, 255, 0.15) !important;
         box-shadow: 4px 0 6px -2px rgba(0, 0, 0, 0.4);
     }
-    html[data-theme="dark"] .portfolio-table tbody td.col-action,
     html[data-theme="dark"] .portfolio-table tbody td.col-instrument {
         background-color: var(--global-dark-bg, #0f172a);
         color: var(--global-dark-text, #f1f5f9);
         border-right: 2px solid rgba(255, 255, 255, 0.15) !important;
         box-shadow: 4px 0 6px -2px rgba(0, 0, 0, 0.4);
     }
-    html[data-theme="dark"] .portfolio-table tbody tr:hover td.col-action,
     html[data-theme="dark"] .portfolio-table tbody tr:hover td.col-instrument {
         background-color: #1e293b;
     }
