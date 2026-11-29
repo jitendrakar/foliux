@@ -262,6 +262,42 @@
     outline: none !important;
     box-shadow: none !important;
   }
+
+  /* Sector-Wise Factorized Core KPIs Matrix */
+  .kpi-sector-card {
+    transition: all 0.2s ease-in-out;
+    background: #ffffff;
+    cursor: pointer;
+    border-color: #e2e8f0;
+  }
+  .kpi-sector-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    border-color: #3b82f6 !important;
+  }
+  .kpi-sector-card.active-kpi-card {
+    background: rgba(59, 130, 246, 0.06);
+    border-color: #2563eb !important;
+    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.25);
+  }
+  html[data-theme="dark"] .kpi-sector-card {
+    background: #1e293b;
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+  html[data-theme="dark"] .kpi-sector-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    border-color: #60a5fa !important;
+  }
+  html[data-theme="dark"] .kpi-sector-card.active-kpi-card {
+    background: rgba(59, 130, 246, 0.18);
+    border-color: #60a5fa !important;
+  }
+  .kpi-grid-container {
+    max-height: 440px;
+    overflow-y: auto;
+    padding-right: 6px;
+    scrollbar-width: thin;
+  }
 </style>
 {% endblock %}
 
@@ -424,9 +460,97 @@
     </div>
   </div>
 
+  <!-- Active KPI Sector Filter Banner (If Filtered) -->
+  {% if active_kpi_info %}
+  <div class="alert alert-primary border-primary d-flex flex-wrap justify-content-between align-items-center rounded-4 p-3 mb-4 shadow-sm">
+    <div class="d-flex align-items-center gap-3">
+      <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+        <i class="{{ active_kpi_info.icon }} fa-lg"></i>
+      </div>
+      <div>
+        <div class="fw-bold fs-6 text-dark mb-0">
+          Sector Filter Active: <span class="text-primary fw-extrabold">{{ active_kpi_info.sector }}</span>
+          <span class="badge bg-primary ms-2">{{ active_kpi_info.category }}</span>
+        </div>
+        <div class="small text-secondary">
+          <strong>Primary Sector KPI:</strong> <span class="badge bg-light text-primary border fw-bold px-2 py-1">{{ active_kpi_info.kpi }}</span>
+          <span class="ms-1">— {{ active_kpi_info.indicates }}</span>
+        </div>
+      </div>
+    </div>
+    <div class="mt-2 mt-sm-0">
+      <a href="{% url 'screener:management_credibility' %}" class="btn btn-sm btn-outline-danger rounded-pill fw-bold px-3">
+        <i class="fas fa-times me-1"></i> Clear Sector Filter
+      </a>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Factorized Most Important KPI Across Sectors (31 Core Sectors) -->
+  <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <span class="badge bg-primary text-white fw-bold px-2 py-1 rounded-pill">
+            <i class="fas fa-bullseye me-1"></i> Factorized Sector KPIs
+          </span>
+          <h4 class="fw-extrabold mb-0">Most Important KPI Across Sectors</h4>
+          <span class="badge bg-secondary-subtle text-secondary rounded-pill extra-small fw-bold">31 Key Sectors</span>
+        </div>
+        <p class="text-muted small mb-0">Factorized primary operational metrics determining management credibility, operational efficiency, and forecast delivery across all Indian industry sectors. Click any sector to filter rankings.</p>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <div class="input-group input-group-sm" style="max-width: 250px;">
+          <span class="input-group-text bg-light border-end-0"><i class="fas fa-search text-muted"></i></span>
+          <input type="text" id="kpiSearchInput" class="form-control bg-light border-start-0" placeholder="Filter 31 sectors or KPIs...">
+        </div>
+        <button class="btn btn-sm btn-outline-primary rounded-pill fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#kpiMatrixCollapse" aria-expanded="true">
+          <i class="fas fa-th-large me-1"></i> View Matrix
+        </button>
+      </div>
+    </div>
+
+    <div class="collapse show" id="kpiMatrixCollapse">
+      <div class="kpi-grid-container pt-1">
+        <div class="row g-2" id="kpiGridRow">
+          {% for item in sector_kpis %}
+          <div class="col-sm-6 col-md-4 col-lg-3 kpi-sector-item"
+               data-sector="{{ item.sector|lower }}"
+               data-kpi="{{ item.kpi|lower }}"
+               data-indicates="{{ item.indicates|lower }}">
+            <a href="?kpi_sector={{ item.sector|urlencode }}" class="text-decoration-none">
+              <div class="card h-100 p-2 border rounded-3 kpi-sector-card {% if kpi_sector_filter == item.sector %}active-kpi-card{% endif %}">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <span class="small fw-bold text-dark text-truncate" title="{{ item.sector }}">
+                    <i class="{{ item.icon }} text-primary me-1"></i>{{ item.sector }}
+                  </span>
+                  {% if kpi_sector_filter == item.sector %}
+                    <span class="badge bg-primary text-white extra-small rounded-pill"><i class="fas fa-check me-1"></i>Active</span>
+                  {% else %}
+                    <span class="badge {{ item.badge_class }} extra-small rounded-pill">{{ item.category }}</span>
+                  {% endif %}
+                </div>
+                <div class="fw-extrabold text-primary small mb-1 text-truncate" title="{{ item.kpi }}">
+                  <i class="fas fa-crosshairs me-1 text-muted"></i>{{ item.kpi }}
+                </div>
+                <div class="text-muted extra-small text-truncate" title="{{ item.indicates }}">
+                  {{ item.indicates }}
+                </div>
+              </div>
+            </a>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Search & Filter Controls -->
   <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
     <form method="get" class="row g-3">
+      {% if kpi_sector_filter %}
+        <input type="hidden" name="kpi_sector" value="{{ kpi_sector_filter }}">
+      {% endif %}
       <div class="col-md-3">
         <label class="form-label fw-bold small">Search Company</label>
         <input type="text" name="q" value="{{ query }}" class="form-control rounded-3" placeholder="Company Name or NSE Symbol...">
@@ -482,6 +606,7 @@
           <tr>
             <th>Company</th>
             <th>Sector / Industry</th>
+            <th>Core Sector KPI</th>
             <th class="text-center">Total Guidance</th>
             <th class="text-center">Achieved</th>
             <th class="text-center">Delayed</th>
@@ -503,6 +628,18 @@
             <td>
               <div class="fw-semibold text-secondary small">{{ item.company.industry|default:"Conglomerate" }}</div>
               <div class="extra-small text-muted">{{ item.company.sector|default:"General" }}</div>
+            </td>
+            <td>
+              {% if item.company.primary_sector_kpi %}
+                <span class="badge bg-primary-subtle text-primary fw-bold mb-1">
+                  <i class="fas fa-crosshairs me-1"></i>{{ item.company.primary_sector_kpi }}
+                </span>
+                <div class="extra-small text-muted text-truncate" style="max-width: 170px;" title="{{ item.company.primary_sector_kpi_info.indicates }}">
+                  {{ item.company.primary_sector_kpi_info.indicates }}
+                </div>
+              {% else %}
+                <span class="text-muted extra-small">Multi-Factor</span>
+              {% endif %}
             </td>
             <td class="text-center fw-bold">{{ item.total_forecasts }}</td>
             <td class="text-center">
@@ -550,7 +687,7 @@
           </tr>
           {% empty %}
           <tr>
-            <td colspan="9" class="text-center text-muted py-4">No credibility ratings found matching the criteria.</td>
+            <td colspan="10" class="text-center text-muted py-4">No credibility ratings found matching the criteria.</td>
           </tr>
           {% endfor %}
         </tbody>
@@ -590,7 +727,14 @@
               </a>
             </td>
             <td style="max-width:320px;">
-              <span class="badge bg-primary-subtle text-primary fw-bold mb-1">{{ comp.forecast.metric }}</span>
+              <div class="d-flex flex-wrap align-items-center gap-1 mb-1">
+                <span class="badge bg-primary-subtle text-primary fw-bold">{{ comp.forecast.metric }}</span>
+                {% if comp.forecast.company.primary_sector_kpi %}
+                  <span class="badge bg-secondary-subtle text-secondary extra-small" title="Core Sector KPI">
+                    <i class="fas fa-crosshairs me-1"></i>{{ comp.forecast.company.primary_sector_kpi }}
+                  </span>
+                {% endif %}
+              </div>
               <div class="small text-secondary">{{ comp.forecast.forecast_statement }}</div>
             </td>
             <td>
@@ -875,6 +1019,23 @@
         if (btn && btn.dataset) {
           updateScoreModal(btn.dataset);
         }
+      });
+    // Real-time search filter for the 31 Sector Factorized KPIs
+    const kpiSearchInput = document.getElementById('kpiSearchInput');
+    if (kpiSearchInput) {
+      kpiSearchInput.addEventListener('input', function(e) {
+        const query = e.target.value.toLowerCase().trim();
+        const items = document.querySelectorAll('.kpi-sector-item');
+        items.forEach(function(item) {
+          const sector = item.getAttribute('data-sector') || '';
+          const kpi = item.getAttribute('data-kpi') || '';
+          const indicates = item.getAttribute('data-indicates') || '';
+          if (!query || sector.includes(query) || kpi.includes(query) || indicates.includes(query)) {
+            item.style.display = '';
+          } else {
+            item.style.display = 'none';
+          }
+        });
       });
     }
   </script>

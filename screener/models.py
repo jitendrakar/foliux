@@ -54,6 +54,18 @@ class Company(models.Model):
         return any(k in sec or k in ind for k in keywords) or 'bank' in nm
 
     @property
+    def primary_sector_kpi_info(self):
+        """Returns the factorized Sector KPI benchmark dictionary for this company."""
+        from .sector_kpis import get_company_sector_kpi
+        return get_company_sector_kpi(self)
+
+    @property
+    def primary_sector_kpi(self):
+        """Returns the specific most important KPI string for this company's sector."""
+        info = self.primary_sector_kpi_info
+        return info.get('kpi', 'Revenue Growth & Operating Margin')
+
+    @property
     def short_name(self):
         """Clean human-readable short name (e.g. HDFC Bank, Reliance, TCS)."""
         nm = self.name or self.nse_symbol

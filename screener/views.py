@@ -150,16 +150,32 @@ def company_detail(request, symbol):
 def management_credibility_dashboard(request):
     """
     Global Management Forecast vs. Achievement Credibility Dashboard.
-    Provides filtering by company, sector, industry, status, and reliability score.
+    Provides filtering by company, sector, industry, status, reliability score,
+    and Factorized Sector-Wise Most Important KPIs (31 Industry Sectors).
     """
+    from .sector_kpis import SECTOR_KPIS, get_company_sector_kpi
+
     query = request.GET.get('q', '').strip()
     sector_filter = request.GET.get('sector', '').strip()
     industry_filter = request.GET.get('industry', '').strip()
     status_filter = request.GET.get('status', '').strip()
     min_score = request.GET.get('min_score', '').strip()
     sort_by = request.GET.get('sort', 'score_desc')
+    kpi_sector_filter = request.GET.get('kpi_sector', '').strip()
 
     scores_qs = ManagementReliabilityScore.objects.select_related('company').all()
+
+    # Filter by Factorized Sector KPI if selected
+    active_kpi_info = None
+    if kpi_sector_filter:
+        for k in SECTOR_KPIS:
+            if k['sector'].lower() == kpi_sector_filter.lower():
+                active_kpi_info = k
+                kpi_q = Q(company__nse_symbol__in=k['symbols'])
+                for kw in k['keywords']:
+                    kpi_q |= Q(company__industry__icontains=kw) | Q(company__sector__icontains=kw) | Q(company__name__icontains=kw)
+                scores_qs = scores_qs.filter(kpi_q)
+                break
 
     if query:
         scores_qs = scores_qs.filter(
@@ -201,7 +217,13 @@ def management_credibility_dashboard(request):
     recent_comparisons = ForecastComparison.objects.select_related('forecast', 'forecast__company', 'forecast__document').all()
     if status_filter:
         recent_comparisons = recent_comparisons.filter(status__iexact=status_filter)
-    recent_comparisons = recent_comparisons[:25]
+    if active_kpi_info:
+        comp_q = Q(forecast__company__nse_symbol__in=active_kpi_info['symbols'])
+        for kw in active_kpi_info['keywords']:
+            comp_q |= Q(forecast__company__industry__icontains=kw) | Q(forecast__company__name__icontains=kw)
+        recent_comparisons = recent_comparisons.filter(comp_q)
+
+    recent_comparisons = recent_comparisons[:35]
 
     return render(request, 'screener/management_credibility.html', {
         'scores': scores_qs,
@@ -220,6 +242,9 @@ def management_credibility_dashboard(request):
         'status_filter': status_filter,
         'min_score': min_score,
         'sort_by': sort_by,
+        'sector_kpis': SECTOR_KPIS,
+        'kpi_sector_filter': kpi_sector_filter,
+        'active_kpi_info': active_kpi_info,
     })
 
 
