@@ -465,16 +465,58 @@ def clean_numeric(val, to_int=False):
 # Removed fetch_live_ltp from here as it is now in core.utils
 
 def fetch_market_data():
-    """Fetch market ticker data from MarketTicker model."""
+    """Fetch market ticker data from MarketTicker model with accurate India per-gram gold/silver rates."""
     market_list = []
     tickers = MarketTicker.objects.all()
+
+    TROY_OZ_TO_GRAM = 31.1034768
+    INDIA_TAX_FACTOR = 1.165  # Duty + Cess + GST landed retail factor in India
+
+    # Clean up legacy 'GOLD' and 'SILVER' entries if 'GOLD (1g)' and 'SILVER (1g)' already exist
+    has_gold_1g = tickers.filter(name='GOLD (1g)').exists()
+    has_silver_1g = tickers.filter(name='SILVER (1g)').exists()
+    if has_gold_1g:
+        MarketTicker.objects.filter(name='GOLD').delete()
+    if has_silver_1g:
+        MarketTicker.objects.filter(name='SILVER').delete()
+    tickers = MarketTicker.objects.all()
+
     for t in tickers:
+        name = t.name
+        price = t.price
+        change = t.change
+        percent_change = t.percent_change
+
+        # Automatically convert unscaled USD gold price to Indian price per gram (1g)
+        if name in ['GOLD', 'GOLD (1g)', 'GOLD (per g)']:
+            name = 'GOLD (1g)'
+            if price and price < 5000:
+                usdinr = 92.50
+                price = round(float(price) * usdinr / TROY_OZ_TO_GRAM * INDIA_TAX_FACTOR, 2)
+                if change:
+                    change = round(float(change) * usdinr / TROY_OZ_TO_GRAM * INDIA_TAX_FACTOR, 2)
+                MarketTicker.objects.filter(id=t.id).update(name=name, price=price, change=change)
+            elif t.name != 'GOLD (1g)':
+                MarketTicker.objects.filter(id=t.id).update(name=name)
+
+        # Automatically convert unscaled USD silver price to Indian price per gram (1g)
+        elif name in ['SILVER', 'SILVER (1g)', 'SILVER (per g)']:
+            name = 'SILVER (1g)'
+            if price and price < 80:
+                usdinr = 92.50
+                price = round(float(price) * usdinr / TROY_OZ_TO_GRAM * INDIA_TAX_FACTOR, 2)
+                if change:
+                    change = round(float(change) * usdinr / TROY_OZ_TO_GRAM * INDIA_TAX_FACTOR, 2)
+                MarketTicker.objects.filter(id=t.id).update(name=name, price=price, change=change)
+            elif t.name != 'SILVER (1g)':
+                MarketTicker.objects.filter(id=t.id).update(name=name)
+
         market_list.append({
-            'name': t.name,
-            'price': t.price,
-            'change': t.change,
-            'percent_change': t.percent_change,
-            'symbol': t.name.upper().split(' ')[0] # Heuristic: use first word of name as symbol
+            'name': name,
+            'price': price,
+            'change': change,
+            'percent_change': percent_change,
+            'symbol': name.upper().split(' ')[0]
         })
     return market_list
 

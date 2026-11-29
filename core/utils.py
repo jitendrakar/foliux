@@ -139,43 +139,64 @@ def perform_sync():
         'NIFTY 50': '^NSEI',
         'SENSEX': '^BSESN',
         'NIFTY BANK': '^NSEBANK',
-        'GOLD': 'GC=F',
-        'SILVER': 'SI=F'
+        'GOLD (1g)': 'GC=F',
+        'SILVER (1g)': 'SI=F'
     }
+
+    # Fetch live USDINR rate for commodity per-gram conversion
+    usdinr_rate = 92.50
+    try:
+        fx = yf.Ticker('USDINR=X')
+        fx_hist = fx.history(period='2d')
+        if not fx_hist.empty:
+            usdinr_rate = float(fx_hist['Close'].iloc[-1])
+    except Exception:
+        pass
+
+    TROY_OZ_TO_GRAM = 31.1034768
+    INDIA_TAX_FACTOR = 1.165  # India customs duty + AIDC cess + GST landed retail factor (~16.5%)
     
     for name, sym in major_indices.items():
         seen_tickers.add(name)
         try:
             ticker = yf.Ticker(sym)
-            # Use fast_info for real-time price and previous close, much more reliable than history during market hours
+            cp = None
+            pc = None
+
+            # Use fast_info for real-time price and previous close
             try:
                 cp = float(ticker.fast_info['last_price'])
                 pc = float(ticker.fast_info['previous_close'])
-                if cp and pc:
-                    change_val = round(cp - pc, 2)
-                    pct = round((change_val / pc) * 100, 2)
-                    MarketTicker.objects.update_or_create(
-                        name=name,
-                        defaults={'price': round(cp, 2), 'change': change_val, 'percent_change': pct}
-                    )
-                    continue # Success with fast_info
             except Exception:
                 pass
 
             # Fallback to history if fast_info fails
-            hist = ticker.history(period='5d')
-            if not hist.empty:
-                cp = float(hist['Close'].iloc[-1])
-                pc = float(hist['Close'].iloc[-2]) if len(hist) > 1 else cp
+            if not cp or not pc:
+                hist = ticker.history(period='5d')
+                if not hist.empty:
+                    cp = float(hist['Close'].iloc[-1])
+                    pc = float(hist['Close'].iloc[-2]) if len(hist) > 1 else cp
+
+            if cp and pc:
+                pct = round(((cp - pc) / pc) * 100, 2)
                 change_val = round(cp - pc, 2)
-                pct = round((change_val / pc) * 100, 2) if pc else 0
-                
+
+                # Convert Gold and Silver to Indian price per gram (1g)
+                if 'GOLD' in name or 'SILVER' in name:
+                    price_g = round((cp * usdinr_rate / TROY_OZ_TO_GRAM) * INDIA_TAX_FACTOR, 2)
+                    prev_g = round((pc * usdinr_rate / TROY_OZ_TO_GRAM) * INDIA_TAX_FACTOR, 2)
+                    change_val = round(price_g - prev_g, 2)
+                    cp = price_g
+
                 MarketTicker.objects.update_or_create(
                     name=name,
                     defaults={'price': round(cp, 2), 'change': change_val, 'percent_change': pct}
                 )
         except Exception as ex:
             logger.error(f"Error fetching live index override for {name}: {ex}")
+
+    # Remove deprecated raw ticker names 'GOLD' and 'SILVER' if replaced by per-gram names
+    MarketTicker.objects.filter(name__in=['GOLD', 'SILVER']).delete()
 
     # Delete stale tickers only when the market sheet itself returned rows
     if market_sheet_synced and seen_tickers:
