@@ -2150,6 +2150,37 @@ def dashboard(request):
         
 
 
+    # 4. FoliuxAI Credibility Scores & FoliuxAI Recommendations
+    from screener.models import Company
+    scores_dict = {}
+    try:
+        scored_companies = Company.objects.filter(reliability_score__isnull=False).select_related('reliability_score')
+        for c in scored_companies:
+            scores_dict[c.nse_symbol.upper()] = {
+                'overall_score': c.reliability_score.overall_score,
+                'ai_rating': c.reliability_score.ai_credibility_rating,
+                'primary_kpi': c.primary_sector_kpi,
+            }
+    except Exception:
+        scores_dict = {}
+
+    for r in recommendations:
+        sym = (r.get('symbol') or '').upper()
+        ai_data = scores_dict.get(sym)
+        if ai_data:
+            r['overall_score'] = ai_data['overall_score']
+            r['ai_rating'] = ai_data['ai_rating']
+            r['primary_sector_kpi'] = ai_data['primary_kpi']
+            r['is_foliux_ai'] = True
+        else:
+            r['overall_score'] = 0
+            r['ai_rating'] = 'None'
+            r['primary_sector_kpi'] = ''
+            r['is_foliux_ai'] = False
+
+    foliux_ai_recommendations = [r for r in recommendations if r.get('overall_score', 0) > 0]
+    foliux_ai_recommendations.sort(key=lambda x: x.get('overall_score', 0), reverse=True)
+
     # 1. Sell Recommendations: Only SELL actions, sorted by P&L value (unrealized_pnl) desc
     sell_recommendations = [r for r in recommendations if r['action'] == 'SELL']
     sell_recommendations.sort(key=lambda x: x['unrealized_pnl'], reverse=True)
@@ -2181,6 +2212,7 @@ def dashboard(request):
         'sell_recommendations': sell_recommendations,
         'buy_recommendations': buy_recommendations,
         'reduce_sigs': reduce_sigs,
+        'foliux_ai_recommendations': foliux_ai_recommendations,
         'total_invested': total_invested,
         'total_current_value': total_current_value,
         'total_unrealized_pnl': total_unrealized_pnl,

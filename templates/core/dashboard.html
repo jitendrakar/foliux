@@ -123,6 +123,15 @@
         font-size: 0.7rem !important;
         padding: 0.3rem 1rem !important;
     }
+    /* Dropup Menus popping upward above toolbar */
+    .dropup {
+        position: relative;
+    }
+    .dropup .dropdown-menu {
+        z-index: 1060 !important;
+        margin-bottom: 0.35rem !important;
+        box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.12) !important;
+    }
 
     /* Premium Stat Cards */
     .stat-card-premium {
@@ -275,7 +284,7 @@
             <div class="card-body">
                 <div class="d-flex flex-wrap gap-3 mb-4 align-items-center">
                     <!-- 1. Add New Asset -->
-                    <div class="dropdown">
+                    <div class="dropup">
                         <button class="btn btn-dark btn-sm rounded-pill px-3 py-1 fw-bold shadow-sm" type="button" data-bs-toggle="dropdown">
                             <i class="fas fa-plus-circle me-1 text-warning"></i>Add New Asset
                         </button>
@@ -295,7 +304,7 @@
 
                     {% if not is_consolidated %}
                     <!-- 2. Sell Assets -->
-                    <div class="dropdown">
+                    <div class="dropup">
                         <button class="btn btn-outline-danger btn-sm rounded-pill px-3 py-1 dropdown-toggle shadow-sm" type="button" data-bs-toggle="dropdown">
                             <i class="fas fa-minus-circle me-1"></i>Sell Assets
                         </button>
@@ -323,7 +332,7 @@
                     </a>
 
                     <!-- 4. Export -->
-                    <div class="dropdown">
+                    <div class="dropup">
                         <button class="btn btn-light btn-sm rounded-pill border dropdown-toggle px-3 py-1" type="button" data-bs-toggle="dropdown">
                             <i class="fas fa-file-export me-1"></i>Export
                         </button>
@@ -339,7 +348,7 @@
 
                     {% if not is_consolidated %}
                     <!-- 6. Upload -->
-                    <div class="dropdown">
+                    <div class="dropup">
                         <button class="btn btn-primary btn-sm rounded-pill px-3 py-1 dropdown-toggle shadow-sm" type="button" data-bs-toggle="dropdown">
                             <i class="fas fa-cloud-upload-alt me-1"></i>Upload
                         </button>
@@ -358,7 +367,7 @@
                     {% endif %}
 
                     <!-- 7. Signal -->
-                    <div class="dropdown">
+                    <div class="dropup">
                         <button class="btn btn-outline-warning btn-sm rounded-pill border-warning dropdown-toggle px-3 py-1 fw-bold" type="button" data-bs-toggle="dropdown">
                             <i class="fas fa-bell me-1"></i>Signal
                         </button>
@@ -366,6 +375,7 @@
                             <li><button class="dropdown-item" onclick="filterPortfolio('SELL');"><i class="fas fa-arrow-trend-up text-danger me-2"></i><span class="text-danger small fw-bold">SELL</span> ({{ sell_recommendations|length }})</button></li>
                             <li><button class="dropdown-item" onclick="filterPortfolio('BUY');"><i class="fas fa-cart-plus text-success me-2"></i><span class="text-success small fw-bold">BUY</span> ({{ buy_recommendations|length }})</button></li>
                             <li><button class="dropdown-item" onclick="filterPortfolio('REDUCE');"><i class="fas fa-arrow-trend-down text-warning me-2"></i><span class="text-warning small fw-bold">REDUCE</span> ({{ reduce_sigs|length }})</button></li>
+                            <li><button class="dropdown-item" onclick="filterPortfolio('FOLIUX_AI');"><i class="fas fa-brain text-primary me-2"></i><span class="text-primary small fw-bold">FoliuxAI</span> ({{ foliux_ai_recommendations|length }})</button></li>
                             <li><hr class="dropdown-divider"></li>
                             <li><button class="dropdown-item" onclick="filterPortfolio('ALL');"><i class="fas fa-list me-2"></i>All Folio</button></li>
                         </ul>
@@ -416,7 +426,9 @@
                                 data-buy-gap="{{ item.buy_gap }}" data-reduce-gap="{{ item.reduce_gap }}"
                                 data-has-tgt-cap="{% if 'TgtCap' in item.reason %}true{% else %}false{% endif %}"
                                 data-tgt-cap="{{ item.target_capital|default:0 }}"
-                                data-in-portfolio="{{ item.in_portfolio|yesno:'true,false' }}">
+                                data-in-portfolio="{{ item.in_portfolio|yesno:'true,false' }}"
+                                data-overall-score="{{ item.overall_score|default:0 }}"
+                                data-ai-rating="{{ item.ai_rating|default:'' }}">
                                 <td>
                                     <div class="d-flex gap-1 justify-content-center">
                                         {% if not is_consolidated %}
@@ -463,6 +475,11 @@
                                           onclick="openStockModal('{{ item.symbol }}')">
                                         {{ item.name }}
                                     </span>
+                                    {% if item.overall_score %}
+                                    <a href="{% url 'screener:company_detail' item.symbol %}" class="badge bg-primary-subtle text-primary border border-primary-subtle text-decoration-none ms-1 px-1 py-0 extra-small" title="FoliuxAI Overall Score: {{ item.overall_score }}/100 ({{ item.ai_rating }})">
+                                        <i class="fas fa-brain me-1"></i>{{ item.overall_score }}
+                                    </a>
+                                    {% endif %}
                                 </td>
                                 <td>{{ item.quantity }}</td>
                                 <td>&#8377;{{ item.avg_cost|inr_format }}</td>
@@ -775,6 +792,8 @@
 
         if (action === 'ALL') {
             viewTitle.innerHTML = '<i class="fas fa-list me-2"></i>Folio';
+        } else if (action === 'FOLIUX_AI') {
+            viewTitle.innerHTML = '<i class="fas fa-brain text-primary me-2"></i><span class="text-primary small fw-bold">FoliuxAI Signals</span> <span class="badge bg-primary-subtle text-primary border ms-2 small">Sorted by Overall Score</span>';
         } else {
             let icon = 'fas fa-arrow-trend-up text-danger';
             let label = '<span class="text-danger small fw-bold">SELL</span>';
@@ -789,6 +808,8 @@
             let show = false;
             if (action === 'ALL') {
                 show = row.dataset.inPortfolio === 'true';
+            } else if (action === 'FOLIUX_AI') {
+                show = (parseFloat(row.dataset.overallScore) || 0) > 0;
             } else {
                 show = row.dataset.action === action;
             }
@@ -811,6 +832,17 @@
                 reasonHeader.classList.add('desc');
                 reasonHeader.querySelector('i').className = 'fas fa-sort-down ms-1 text-primary';
             }
+        } else if (action === 'FOLIUX_AI') {
+            dataRows.sort((a, b) => {
+                const scoreA = parseFloat(a.dataset.overallScore) || 0;
+                const scoreB = parseFloat(b.dataset.overallScore) || 0;
+                if (scoreB !== scoreA) {
+                    return scoreB - scoreA;
+                }
+                const pnlA = parseFloat(a.dataset.pnl) || 0;
+                const pnlB = parseFloat(b.dataset.pnl) || 0;
+                return pnlB - pnlA;
+            });
         } else {
             dataRows.sort((a, b) => {
                 let valA, valB;
