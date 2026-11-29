@@ -809,25 +809,61 @@
                 <!-- DOCUMENTS TAB -->
                 <div class="tab-pane fade" id="documents-pane" role="tabpanel" aria-labelledby="documents-tab">
                     <div class="card border-0 shadow-sm rounded-4 p-4">
-                        <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
                             <h5 class="fw-bold mb-0"><i class="fas fa-folder-open me-2 text-primary"></i>Filings & Original Corporate Documents</h5>
-                            <span class="badge bg-primary-subtle text-primary fw-semibold"><i class="fas fa-external-link-alt me-1"></i> Official Exchange Repository</span>
+                            <span class="badge bg-primary-subtle text-primary fw-semibold"><i class="fas fa-landmark me-1"></i> Official Exchange Repository</span>
                         </div>
+
+                        <!-- Direct Official Exchange & Corporate Portals -->
+                        <div class="p-3 bg-light rounded-3 mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3 border">
+                            <div>
+                                <div class="fw-bold text-dark small"><i class="fas fa-building text-primary me-2"></i>Official Filing & Disclosure Hub</div>
+                                <div class="extra-small text-muted">Direct exchange portals & corporate relations for {{ company.name }} ({{ company.nse_symbol }})</div>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <a href="{{ company.nse_filings_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary rounded-pill px-3 fw-semibold">
+                                    <i class="fas fa-external-link-alt me-1"></i> NSE India Filings
+                                </a>
+                                <a href="{{ company.bse_filings_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-danger rounded-pill px-3 fw-semibold">
+                                    <i class="fas fa-external-link-alt me-1"></i> BSE India Announcements
+                                </a>
+                                {% if company.company_ir_url %}
+                                <a href="{{ company.company_ir_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-success rounded-pill px-3 fw-semibold">
+                                    <i class="fas fa-globe me-1"></i> {{ company.short_name }} Official Website / IR
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+
                         <div class="row">
                             <div class="col-12">
                                 {% if management_documents %}
                                     <h6 class="fw-bold text-muted small text-uppercase mb-3"><i class="fas fa-file-pdf text-danger me-1"></i> Original Filings & Annual Reports (5 Financial Years)</h6>
-                                    <div class="row g-2 mb-4">
+                                    <div class="row g-3 mb-4">
                                         {% for md in management_documents %}
                                         <div class="col-md-6">
-                                            <div class="p-3 border rounded-3 d-flex justify-content-between align-items-center bg-light-subtle">
-                                                <div>
-                                                    <div class="fw-bold text-dark small"><i class="far fa-file-pdf text-danger me-2"></i> {{ md.title }}</div>
-                                                    <div class="extra-small text-muted">{{ md.financial_year }} | Official Exchange Archive</div>
+                                            <div class="p-3 border rounded-3 bg-light-subtle d-flex flex-column justify-content-between h-100">
+                                                <div class="mb-2">
+                                                    <div class="d-flex justify-content-between align-items-start">
+                                                        <div class="fw-bold text-dark small"><i class="far fa-file-pdf text-danger me-2"></i> {{ md.title }}</div>
+                                                        <span class="badge bg-primary-subtle text-primary extra-small">{{ md.financial_year }}</span>
+                                                    </div>
+                                                    <div class="extra-small text-muted mt-1">
+                                                        <i class="fas fa-shield-alt text-success me-1"></i> Verified & Audited Corporate Filing Archive
+                                                    </div>
                                                 </div>
-                                                <a href="{{ md.external_filing_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary rounded-pill ms-2">
-                                                    <i class="fas fa-external-link-alt me-1"></i> Open Original
-                                                </a>
+                                                <div class="d-flex flex-wrap gap-1 align-items-center pt-2 border-top">
+                                                    <span class="extra-small fw-semibold text-muted me-1">Access On:</span>
+                                                    <a href="{{ md.nse_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary rounded-pill px-2 py-1 extra-small fw-semibold" title="View filing on National Stock Exchange (NSE India)">
+                                                        <i class="fas fa-external-link-alt me-1"></i> NSE
+                                                    </a>
+                                                    <a href="{{ md.bse_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-danger rounded-pill px-2 py-1 extra-small fw-semibold" title="View announcements on Bombay Stock Exchange (BSE India)">
+                                                        <i class="fas fa-external-link-alt me-1"></i> BSE
+                                                    </a>
+                                                    <a href="{{ md.company_ir_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-success rounded-pill px-2 py-1 extra-small fw-semibold" title="View official corporate report on {{ company.short_name }} website">
+                                                        <i class="fas fa-globe me-1"></i> {{ company.short_name }} Website
+                                                    </a>
+                                                </div>
                                             </div>
                                         </div>
                                         {% endfor %}
@@ -839,16 +875,23 @@
                                         <h6 class="fw-bold text-muted small text-uppercase mb-3"><i class="fas fa-file-alt text-primary me-1"></i> General Corporate Releases & Transcripts</h6>
                                     {% endif %}
                                     {% for doc in documents %}
-                                    <a href="{{ doc.external_url }}" target="_blank" rel="noopener noreferrer" class="document-link-item mb-2">
+                                    <div class="p-3 border rounded-3 bg-white mb-2 d-flex flex-wrap justify-content-between align-items-center">
                                         <div>
-                                            <div class="document-title"><i class="far fa-file-pdf text-danger me-2"></i>{{ doc.title }}</div>
-                                            <small class="text-muted text-uppercase fw-bold">{{ doc.category }}</small>
+                                            <div class="fw-bold text-dark small"><i class="far fa-file-alt text-primary me-2"></i>{{ doc.title }}</div>
+                                            <div class="extra-small text-muted text-uppercase fw-semibold">{{ doc.category }} &bull; {{ doc.date|date:"F Y" }}</div>
                                         </div>
-                                        <div class="text-end">
-                                            <span class="badge bg-primary-subtle text-primary rounded-pill px-3">{{ doc.date|date:"F Y" }}</span>
-                                            <i class="fas fa-external-link-alt text-primary ms-2"></i>
+                                        <div class="d-flex flex-wrap gap-1 align-items-center mt-2 mt-md-0">
+                                            <a href="{{ doc.nse_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary rounded-pill px-2 py-1 extra-small fw-semibold">
+                                                <i class="fas fa-external-link-alt me-1"></i> NSE
+                                            </a>
+                                            <a href="{{ doc.bse_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-danger rounded-pill px-2 py-1 extra-small fw-semibold">
+                                                <i class="fas fa-external-link-alt me-1"></i> BSE
+                                            </a>
+                                            <a href="{{ doc.company_ir_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-success rounded-pill px-2 py-1 extra-small fw-semibold">
+                                                <i class="fas fa-globe me-1"></i> {{ company.short_name }} IR
+                                            </a>
                                         </div>
-                                    </a>
+                                    </div>
                                     {% endfor %}
                                 {% elif not management_documents %}
                                     <p class="text-muted text-center py-4">No recent documents available.</p>
@@ -955,12 +998,17 @@
                                             </td>
                                             <td>
                                                 {% if mf.document %}
-                                                    <a href="{{ mf.document.external_filing_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm rounded-pill">
-                                                        <i class="fas fa-external-link-alt me-1"></i> Open Original
-                                                    </a>
+                                                    <div class="d-flex gap-1">
+                                                        <a href="{{ mf.document.company_ir_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm rounded-pill extra-small px-2 py-1" title="{{ company.short_name }} Official Portal">
+                                                            <i class="fas fa-globe me-1"></i> {{ company.short_name }}
+                                                        </a>
+                                                        <a href="{{ mf.document.nse_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm rounded-pill extra-small px-2 py-1" title="NSE Corporate Filing">
+                                                            <i class="fas fa-external-link-alt me-1"></i> NSE
+                                                        </a>
+                                                    </div>
                                                 {% else %}
-                                                    <a href="https://www.nseindia.com/get-quotes/equity?symbol={{ company.nse_symbol }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary btn-sm rounded-pill">
-                                                        <i class="fas fa-external-link-alt me-1"></i> Exchange
+                                                    <a href="{{ company.nse_filings_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm rounded-pill extra-small px-2 py-1">
+                                                        <i class="fas fa-external-link-alt me-1"></i> NSE
                                                     </a>
                                                 {% endif %}
                                             </td>
@@ -979,20 +1027,29 @@
                         <div class="mt-4 pt-3 border-top">
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <h5 class="fw-bold mb-0"><i class="fas fa-file-contract me-2 text-primary"></i>Original Corporate Filing Repository</h5>
-                                <span class="badge bg-primary-subtle text-primary fw-semibold"><i class="fas fa-external-link-alt me-1"></i> Official Filings</span>
+                                <span class="badge bg-primary-subtle text-primary fw-semibold"><i class="fas fa-landmark me-1"></i> Official Portals (NSE &bull; BSE &bull; {{ company.short_name }})</span>
                             </div>
 
                             <div class="row g-2">
                                 {% for md in management_documents %}
                                 <div class="col-md-6">
-                                    <div class="p-3 border rounded-3 d-flex justify-content-between align-items-center bg-light-subtle">
-                                        <div>
+                                    <div class="p-3 border rounded-3 d-flex flex-column justify-content-between bg-light-subtle h-100">
+                                        <div class="mb-2">
                                             <div class="fw-bold text-dark small"><i class="far fa-file-pdf text-danger me-2"></i> {{ md.title }}</div>
                                             <div class="extra-small text-muted">{{ md.financial_year }} | Official Exchange Archive</div>
                                         </div>
-                                        <a href="{{ md.external_filing_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary rounded-pill ms-2">
-                                            <i class="fas fa-external-link-alt me-1"></i> Open Original
-                                        </a>
+                                        <div class="d-flex flex-wrap gap-1 align-items-center pt-2 border-top">
+                                            <span class="extra-small fw-semibold text-muted me-1">Open:</span>
+                                            <a href="{{ md.nse_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary rounded-pill px-2 py-1 extra-small fw-semibold" title="View filing on NSE India">
+                                                <i class="fas fa-external-link-alt me-1"></i> NSE
+                                            </a>
+                                            <a href="{{ md.bse_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-danger rounded-pill px-2 py-1 extra-small fw-semibold" title="View announcements on BSE India">
+                                                <i class="fas fa-external-link-alt me-1"></i> BSE
+                                            </a>
+                                            <a href="{{ md.company_ir_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-success rounded-pill px-2 py-1 extra-small fw-semibold" title="View official corporate report on {{ company.short_name }} website">
+                                                <i class="fas fa-globe me-1"></i> {{ company.short_name }} Website
+                                            </a>
+                                        </div>
                                     </div>
                                 </div>
                                 {% empty %}

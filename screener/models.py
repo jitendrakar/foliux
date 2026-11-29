@@ -53,6 +53,260 @@ class Company(models.Model):
         keywords = ['bank', 'finance', 'financial', 'insurance', 'lending', 'housing finance', 'fintech', 'asset management', 'broking']
         return any(k in sec or k in ind for k in keywords) or 'bank' in nm
 
+    @property
+    def short_name(self):
+        """Clean human-readable short name (e.g. HDFC Bank, Reliance, TCS)."""
+        nm = self.name or self.nse_symbol
+        for suffix in [' Limited', ' Ltd.', ' Ltd', ' (India)', ' India']:
+            nm = nm.replace(suffix, '')
+        return nm.strip()
+
+    @property
+    def nse_url(self):
+        sym = self.nse_symbol.upper().strip()
+        return f"https://www.nseindia.com/get-quotes/equity?symbol={sym}"
+
+    @property
+    def nse_filings_url(self):
+        sym = self.nse_symbol.upper().strip()
+        return f"https://www.nseindia.com/companies-listing/corporate-filings-financial-results?symbol={sym}"
+
+    @property
+    def nse_annual_reports_url(self):
+        sym = self.nse_symbol.upper().strip()
+        return f"https://www.nseindia.com/companies-listing/corporate-filings-annual-reports?symbol={sym}"
+
+    @property
+    def bse_scrip_code(self):
+        KNOWN_BSE_CODES = {
+            'HDFCBANK': '500180',
+            'RELIANCE': '500325',
+            'TCS': '532540',
+            'INFY': '500209',
+            'ICICIBANK': '532174',
+            'SBIN': '500112',
+            'BHARTIARTL': '532454',
+            'ITC': '500875',
+            'KOTAKBANK': '500247',
+            'LT': '500510',
+            'HINDUNILVR': '500696',
+            'AXISBANK': '532215',
+            'BAJFINANCE': '500034',
+            'MARUTI': '532500',
+            'TATAMOTORS': '500570',
+            'SUNPHARMA': '524715',
+            'TITAN': '500114',
+            'ULTRACEMCO': '532538',
+            'WIPRO': '507685',
+            'ASIANPAINT': '500820',
+            'HCLTECH': '532281',
+            'NTPC': '532555',
+            'POWERGRID': '532898',
+            'ONGC': '500312',
+            'COALINDIA': '533278',
+            'ADANIENT': '512599',
+            'ADANIPORTS': '532921',
+            'TATASTEEL': '500470',
+            'JSWSTEEL': '500228',
+            'M&M': '500520',
+            'BAJAJFINSV': '532978',
+            'NESTLEIND': '500790',
+            'TECHM': '532755',
+            'INDUSINDBK': '532187',
+            'GRASIM': '500300',
+            'CIPLA': '500087',
+            'HEROMOTOCO': '500182',
+            'DRREDDY': '500124',
+            'EICHERMOT': '505200',
+            'DIVISLAB': '532488',
+            'BRITANNIA': '500825',
+            'BPCL': '500547',
+            'APOLLOHOSP': '508869',
+            'TATACONSUM': '500800',
+            'SBILIFE': '540719',
+            'HDFCLIFE': '540777',
+            'BAJAJ-AUTO': '532977',
+            'LTIM': '540005',
+            'SHRIRAMFIN': '511218',
+            'YESBANK': '532648',
+            'ZOMATO': '543320',
+            'PAYTM': '543396',
+            'JIOFIN': '543940',
+            'TRENT': '500251',
+            'BEL': '500049',
+            'HAL': '541154',
+            'VBL': '540180',
+            'VEDL': '500295',
+            'GAIL': '532155',
+            'DLF': '532868',
+            'SIEMENS': '500550',
+            'ABB': '500002',
+            'HAVELLS': '517354',
+            'PIDILITIND': '500331',
+            'GODREJCP': '532424',
+            'DABUR': '500096',
+            'MARICO': '531642',
+            'BERGEPAINT': '509480',
+            'AMBUJACEM': '500425',
+            'SHREECEM': '500387',
+            'BANKBARODA': '532134',
+            'PNB': '532461',
+            'CANBK': '532486',
+            'UNIONBANK': '532477',
+            'IDFCFIRSTB': '539437',
+            'FEDERALBNK': '500469',
+            'BANDHANBNK': '541153',
+            'AUFORTIS': '540611',
+            'MUTHOOTFIN': '533398',
+            'CHOLAFIN': '511243',
+            'TATAPOWER': '500400',
+            'ADANIPOWER': '533096',
+            'ADANIGREEN': '541450',
+            'JSWENERGY': '533148',
+            'NHPC': '533098',
+            'IRCTC': '542830',
+            'RVNL': '542649',
+            'IRFC': '543257',
+            'BHEL': '500103',
+            'POLYCAB': '542652',
+            'TATAELXSI': '500408',
+            'PERSISTENT': '533179',
+            'COFORGE': '532541',
+            'LICI': '543526',
+            'ICICIPRULI': '540133',
+            'ICICIGI': '540716',
+            'HDFCAMC': '541729',
+            'CDSL': '540515',
+            'BSE': '542651',
+            'MCX': '534091',
+        }
+        sym = self.nse_symbol.upper().strip()
+        if self.bse_symbol and self.bse_symbol.isdigit():
+            return self.bse_symbol
+        return KNOWN_BSE_CODES.get(sym, '')
+
+    @property
+    def bse_filings_url(self):
+        code = self.bse_scrip_code
+        if code:
+            return f"https://www.bseindia.com/corporates/ann.aspx?scrip={code}"
+        return f"https://www.bseindia.com/corporates/ann.aspx"
+
+    @property
+    def bse_annual_reports_url(self):
+        return "https://www.bseindia.com/corporates/annualreport.html"
+
+    @property
+    def company_ir_url(self):
+        """Direct official Company Investor Relations / Corporate Website portal."""
+        COMPANY_IR_PORTALS = {
+            'HDFCBANK': 'https://www.hdfcbank.com/personal/about-us/investor-relations',
+            'RELIANCE': 'https://www.ril.com/investors/financial-reporting',
+            'TCS': 'https://www.tcs.com/investor-relations',
+            'INFY': 'https://www.infosys.com/investors.html',
+            'ICICIBANK': 'https://www.icicibank.com/about-us/investor-relations',
+            'SBIN': 'https://sbi.co.in/web/investor-relations',
+            'BHARTIARTL': 'https://www.airtel.in/about-bharti/equity',
+            'ITC': 'https://www.itcportal.com/investor/index.aspx',
+            'KOTAKBANK': 'https://www.kotak.com/en/investor-relations.html',
+            'LT': 'https://www.larsentoubro.com/investors/',
+            'HINDUNILVR': 'https://www.hul.co.in/investor-relations/',
+            'AXISBANK': 'https://www.axisbank.com/shareholders-corner',
+            'BAJFINANCE': 'https://www.bajajfinserv.in/investor-relations',
+            'MARUTI': 'https://www.marutisuzuki.com/corporate/investors',
+            'TATAMOTORS': 'https://www.tatamotors.com/investors/',
+            'SUNPHARMA': 'https://sunpharma.com/investors/',
+            'TITAN': 'https://www.titancompany.in/investors',
+            'ULTRACEMCO': 'https://www.ultratechcement.com/investors',
+            'WIPRO': 'https://www.wipro.com/investors/',
+            'ASIANPAINT': 'https://www.asianpaints.com/more/investors.html',
+            'HCLTECH': 'https://www.hcltech.com/investors',
+            'NTPC': 'https://ntpc.co.in/investors',
+            'POWERGRID': 'https://www.powergrid.in/investor-relations',
+            'ONGC': 'https://ongcindia.com/investors',
+            'COALINDIA': 'https://www.coalindia.in/investors/',
+            'ADANIENT': 'https://www.adanienterprises.com/investors',
+            'ADANIPORTS': 'https://www.adaniports.com/investors',
+            'TATASTEEL': 'https://www.tatasteel.com/investors/',
+            'JSWSTEEL': 'https://www.jswsteel.in/investors',
+            'M&M': 'https://www.mahindra.com/investors',
+            'BAJAJFINSV': 'https://www.bajajfinserv.in/investor-relations',
+            'NESTLEIND': 'https://www.nestle.in/investors',
+            'TECHM': 'https://www.techmahindra.com/en-in/investors/',
+            'INDUSINDBK': 'https://www.indusind.com/in/en/about-us/investor-relations.html',
+            'GRASIM': 'https://www.grasim.com/investors',
+            'CIPLA': 'https://www.cipla.com/investors',
+            'HEROMOTOCO': 'https://www.heromotocorp.com/en-in/investor-relations.html',
+            'DRREDDY': 'https://www.drreddys.com/investors',
+            'EICHERMOT': 'https://www.eicher.in/investors',
+            'DIVISLAB': 'https://www.divislabs.com/investor-relations/',
+            'BRITANNIA': 'https://www.britannia.co.in/investors',
+            'BPCL': 'https://www.bharatpetroleum.in/investors.aspx',
+            'APOLLOHOSP': 'https://www.apollohospitals.com/corporate/investor-relations/',
+            'TATACONSUM': 'https://www.tataconsumer.com/investors',
+            'SBILIFE': 'https://www.sbilife.co.in/en/about-us/investor-relations',
+            'HDFCLIFE': 'https://www.hdfclife.com/about-us/investor-relations',
+            'BAJAJ-AUTO': 'https://www.bajajauto.com/investors',
+            'LTIM': 'https://www.ltimindtree.com/investors/',
+            'SHRIRAMFIN': 'https://www.shriramfinance.in/investors',
+            'YESBANK': 'https://www.yesbank.in/about-us/investor-relations',
+            'ZOMATO': 'https://www.zomato.com/investor-relations',
+            'PAYTM': 'https://paytm.com/investor-relations',
+            'JIOFIN': 'https://www.jfs.in/investor-relations',
+            'TRENT': 'https://trentlimited.com/investor-relations/',
+            'BEL': 'https://bel-india.in/investors/',
+            'HAL': 'https://hal-india.co.in/Investors/',
+            'VBL': 'https://varunpepsi.com/investor-relations/',
+            'VEDL': 'https://www.vedantalimited.com/investor-relations',
+            'GAIL': 'https://gailonline.com/Investors.html',
+            'DLF': 'https://www.dlf.in/investor/',
+            'SIEMENS': 'https://www.siemens.com/in/en/company/investor-relations.html',
+            'ABB': 'https://new.abb.com/in/investors',
+            'HAVELLS': 'https://www.havells.com/investor-relation.html',
+            'PIDILITIND': 'https://www.pidilite.com/investor-relations/',
+            'GODREJCP': 'https://www.godrejcp.com/investors',
+            'DABUR': 'https://www.dabur.com/in/en-us/investor',
+            'MARICO': 'https://marico.com/india/investors/documentation/annual-reports',
+            'BERGEPAINT': 'https://www.bergerpaints.com/investors/',
+            'AMBUJACEM': 'https://www.ambujacement.com/investors',
+            'SHREECEM': 'https://www.shreecement.com/investors',
+            'BANKBARODA': 'https://www.bankofbaroda.in/shareholders-corner',
+            'PNB': 'https://www.pnbindia.in/investor-relations.html',
+            'CANBK': 'https://canarabank.com/User_page.aspx?othlink=37',
+            'UNIONBANK': 'https://www.unionbankofindia.co.in/english/investor-relations.aspx',
+            'IDFCFIRSTB': 'https://www.idfcfirstbank.com/investor-relations',
+            'FEDERALBNK': 'https://www.federalbank.co.in/shareholders-corner',
+            'BANDHANBNK': 'https://bandhanbank.com/investor-relations',
+            'AUFORTIS': 'https://www.aubank.in/investors',
+            'MUTHOOTFIN': 'https://www.muthootfinance.com/investors',
+            'CHOLAFIN': 'https://www.cholamandalam.com/investor-relations.aspx',
+            'TATAPOWER': 'https://www.tatapower.com/investor-relations/',
+            'ADANIPOWER': 'https://www.adanipower.com/investors',
+            'ADANIGREEN': 'https://www.adanigreenenergy.com/investors',
+            'JSWENERGY': 'https://www.jsw.in/energy/investors',
+            'NHPC': 'https://www.nhpcindia.com/investor-corner.htm',
+            'IRCTC': 'https://www.irctc.com/investor-relations.html',
+            'RVNL': 'https://rvnl.org/investor-relations',
+            'IRFC': 'https://irfc.co.in/investors/',
+            'BHEL': 'https://bhel.com/investor-relations',
+            'POLYCAB': 'https://polycab.com/investors/',
+            'TATAELXSI': 'https://www.tataelxsi.com/investors',
+            'PERSISTENT': 'https://www.persistent.com/investors/',
+            'COFORGE': 'https://www.coforge.com/investors',
+            'LICI': 'https://licindia.in/investor-relations',
+            'ICICIPRULI': 'https://www.iciciprulife.com/about-us/investor-relations.html',
+            'ICICIGI': 'https://www.icicilombard.com/investor-relations',
+            'HDFCAMC': 'https://www.hdfcfund.com/about-us/investor-relations',
+            'CDSL': 'https://www.cdslindia.com/InvestorRelations/InvestorRelations.html',
+            'BSE': 'https://www.bseindia.com/static/about/investor_relations.aspx',
+            'MCX': 'https://www.mcxindia.com/investor-relations',
+        }
+        sym = self.nse_symbol.upper().strip()
+        if sym in COMPANY_IR_PORTALS:
+            return COMPANY_IR_PORTALS[sym]
+        clean_name = self.name.replace(' Limited', '').replace(' Ltd.', '').replace(' Ltd', '').strip()
+        return f"https://www.google.com/search?q={clean_name}+official+website+investor+relations"
+
 
 class QuarterlyResult(models.Model):
     company = models.ForeignKey(Company, on_delete=models.CASCADE, related_name='quarterly_results')
@@ -162,21 +416,32 @@ class CompanyDocument(models.Model):
         ordering = ['-date']
 
     @property
-    def external_url(self):
-        sym = self.company.nse_symbol.upper().strip()
+    def nse_url(self):
         cat = (self.category or '').lower()
         title = (self.title or '').lower()
-        if sym == 'RELIANCE' and ('annual' in cat or 'report' in cat or 'annual' in title):
-            return "https://www.ril.com/investors/financial-reporting"
-        elif 'annual' in cat or 'report' in cat or 'annual' in title:
-            return f"https://www.screener.in/company/{sym}/#documents"
-        elif 'concall' in cat or 'transcript' in cat or 'concall' in title:
-            return f"https://www.screener.in/company/{sym}/#concalls"
-        elif 'presentation' in cat or 'results' in cat:
-            return f"https://www.nseindia.com/companies-listing/corporate-filings-financial-results?symbol={sym}"
-        if self.url and not 'mock_transcript' in self.url and not 'foliux.com/media' in self.url:
-            return self.url
-        return f"https://www.nseindia.com/companies-listing/corporate-filings-financial-results?symbol={sym}"
+        if 'annual' in cat or 'report' in cat or 'annual' in title:
+            return self.company.nse_annual_reports_url
+        return self.company.nse_filings_url
+
+    @property
+    def bse_url(self):
+        return self.company.bse_filings_url
+
+    @property
+    def company_ir_url(self):
+        return self.company.company_ir_url
+
+    @property
+    def external_url(self):
+        # Prefer Company Official Website / IR Portal first
+        ir = self.company.company_ir_url
+        if ir and not ir.startswith('https://www.google'):
+            return ir
+        cat = (self.category or '').lower()
+        title = (self.title or '').lower()
+        if 'annual' in cat or 'report' in cat or 'annual' in title:
+            return self.company.nse_annual_reports_url
+        return self.company.nse_filings_url
 
     def __str__(self):
         return f"{self.company.nse_symbol} - Doc: {self.title}"
@@ -255,20 +520,27 @@ class ManagementDocument(models.Model):
             return dynamic_path
 
     @property
-    def external_filing_url(self):
-        sym = self.company.nse_symbol.upper().strip()
+    def nse_url(self):
         doc_type = (self.doc_type or '').lower()
-        if sym == 'RELIANCE' and 'annual' in doc_type:
-            return "https://www.ril.com/investors/financial-reporting"
-        elif 'annual' in doc_type:
-            return f"https://www.screener.in/company/{sym}/#documents"
-        elif 'concall' in doc_type:
-            return f"https://www.screener.in/company/{sym}/#concalls"
-        elif 'presentation' in doc_type or 'quarterly' in doc_type:
-            return f"https://www.nseindia.com/companies-listing/corporate-filings-financial-results?symbol={sym}"
-        if self.source_url and self.source_url.startswith('http') and 'foliux.com' not in self.source_url:
-            return self.source_url
-        return f"https://www.nseindia.com/companies-listing/corporate-filings-financial-results?symbol={sym}"
+        if 'annual' in doc_type:
+            return self.company.nse_annual_reports_url
+        return self.company.nse_filings_url
+
+    @property
+    def bse_url(self):
+        return self.company.bse_filings_url
+
+    @property
+    def company_ir_url(self):
+        return self.company.company_ir_url
+
+    @property
+    def external_filing_url(self):
+        # Priority: Direct Company Official Website / IR Portal first
+        ir = self.company.company_ir_url
+        if ir and not ir.startswith('https://www.google'):
+            return ir
+        return self.nse_url
 
     def __str__(self):
         return f"{self.company.nse_symbol} - {self.financial_year} {self.get_doc_type_display()}"
