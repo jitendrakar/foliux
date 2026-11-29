@@ -62,16 +62,12 @@
     }
     .portfolio-table {
         font-size: 0.78rem; /* Decreased from 0.8125rem for better density */
+        border-collapse: separate;
+        border-spacing: 0;
     }
     .portfolio-table th, .portfolio-table td {
         padding: 0.4rem 0.3rem !important; /* Tighten internal spacing */
         vertical-align: middle;
-    }
-    .col-instrument {
-        max-width: 140px;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
     }
     .portfolio-table .badge {
         font-size: 0.7rem;
@@ -83,8 +79,15 @@
         margin-right: 1px;
     }
     .table-responsive {
-        overflow-x: auto;
+        max-height: 78vh;
+        overflow: auto !important;
         -webkit-overflow-scrolling: touch;
+        position: relative;
+    }
+    @media (min-width: 992px) {
+        .card {
+            overflow: visible !important;
+        }
     }
     /* Frozen / Sticky Header for Portfolio Table */
     .portfolio-table thead th {
@@ -99,17 +102,83 @@
         color: var(--global-dark-text, #f1f5f9) !important;
         box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
     }
-    @media (min-width: 992px) {
-        .card, .table-responsive {
-            overflow: visible !important;
-        }
+
+    /* Fixed / Frozen Column 1: Buy/Sell */
+    .portfolio-table .col-action {
+        width: 56px;
+        min-width: 56px;
+        max-width: 56px;
+        text-align: center;
     }
-    @media (max-width: 991.98px) {
-        .table-responsive {
-            max-height: 75vh;
-            overflow: auto !important;
-            -webkit-overflow-scrolling: touch;
-        }
+    .portfolio-table th.col-action,
+    .portfolio-table td.col-action {
+        position: sticky;
+        left: 0;
+    }
+    .portfolio-table thead th.col-action {
+        z-index: 1030;
+        background-color: #f8f9fa !important;
+    }
+    .portfolio-table tbody td.col-action {
+        z-index: 20;
+        background-color: #ffffff;
+    }
+
+    /* Fixed / Frozen Column 2: Instrument */
+    .portfolio-table .col-instrument {
+        min-width: 170px;
+        max-width: 220px;
+        width: 180px;
+    }
+    .portfolio-table th.col-instrument,
+    .portfolio-table td.col-instrument {
+        position: sticky;
+        left: 56px;
+        box-shadow: 4px 0 6px -2px rgba(0, 0, 0, 0.08);
+        border-right: 2px solid #dee2e6 !important;
+    }
+    .portfolio-table thead th.col-instrument {
+        z-index: 1030;
+        background-color: #f8f9fa !important;
+    }
+    .portfolio-table tbody td.col-instrument {
+        z-index: 20;
+        background-color: #ffffff;
+    }
+
+    .stock-name-text {
+        display: inline-block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 130px;
+        vertical-align: middle;
+    }
+
+    /* Hover effect for fixed columns */
+    .portfolio-table tbody tr:hover td.col-action,
+    .portfolio-table tbody tr:hover td.col-instrument {
+        background-color: #f1f5f9;
+    }
+
+    /* Dark theme support for fixed columns */
+    html[data-theme="dark"] .portfolio-table thead th.col-action,
+    html[data-theme="dark"] .portfolio-table thead th.col-instrument {
+        background-color: var(--global-dark-bg, #0f172a) !important;
+        color: var(--global-dark-text, #f1f5f9) !important;
+        border-right: 2px solid rgba(255, 255, 255, 0.15) !important;
+        box-shadow: 4px 0 6px -2px rgba(0, 0, 0, 0.4);
+    }
+    html[data-theme="dark"] .portfolio-table tbody td.col-action,
+    html[data-theme="dark"] .portfolio-table tbody td.col-instrument {
+        background-color: var(--global-dark-bg, #0f172a);
+        color: var(--global-dark-text, #f1f5f9);
+        border-right: 2px solid rgba(255, 255, 255, 0.15) !important;
+        box-shadow: 4px 0 6px -2px rgba(0, 0, 0, 0.4);
+    }
+    html[data-theme="dark"] .portfolio-table tbody tr:hover td.col-action,
+    html[data-theme="dark"] .portfolio-table tbody tr:hover td.col-instrument {
+        background-color: #1e293b;
     }
     /* Compact Signals Dropdown */
     .signals-dropdown-menu {
@@ -390,8 +459,8 @@
                     <table class="table table-sm table-hover align-middle border-top portfolio-table" id="portfolioTable">
                         <thead class="bg-light">
                             <tr class="text-nowrap">
-                                <th class="border-0 text-uppercase small fw-bold text-muted">Buy/Sell</th>
-                                <th class="border-0 text-uppercase small fw-bold text-muted text-center col-instrument" style="cursor: pointer;"
+                                <th class="border-0 text-uppercase small fw-bold text-muted col-action">Buy/Sell</th>
+                                <th class="border-0 text-uppercase small fw-bold text-muted col-instrument" style="cursor: pointer;"
                                     data-sort="instrument">Instrument <i class="fas fa-sort ms-1"></i></th>
                                 <th class="border-0 text-uppercase small fw-bold text-muted text-center" style="cursor: pointer;"
                                     data-sort="qty">Qty <i class="fas fa-sort ms-1"></i></th>
@@ -429,7 +498,7 @@
                                 data-in-portfolio="{{ item.in_portfolio|yesno:'true,false' }}"
                                 data-overall-score="{{ item.overall_score|default:0 }}"
                                 data-ai-rating="{{ item.ai_rating|default:'' }}">
-                                <td>
+                                <td class="col-action">
                                     <div class="d-flex gap-1 justify-content-center">
                                         {% if not is_consolidated %}
                                         <button type="button"
@@ -465,21 +534,23 @@
                                     </div>
                                 </td>
                                 <td class="fw-bold col-instrument">
-                                    {% if item.in_portfolio or item.realized_profit %}
-                                    <a href="{% url 'lot_breakdown' item.instrument_id %}{% if is_family_view %}?user_id={{ target_user.id }}{% elif is_consolidated %}?user_id=consolidated{% endif %}"
-                                         class="text-primary me-1 small" title="Lot Breakdown"><i
-                                             class="fas fa-layer-group"></i></a>
-                                    {% endif %}
-                                    <span title="{% if item.notes %}Notes: {{ item.notes }}{% else %}{{ item.symbol }}{% endif %}" 
-                                          style="cursor: pointer; border-bottom: 1px dotted #ccc;"
-                                          onclick="openStockModal('{{ item.symbol }}')">
-                                        {{ item.name }}
-                                    </span>
-                                    {% if item.overall_score %}
-                                    <a href="{% url 'screener:company_detail' item.symbol %}" class="badge bg-primary-subtle text-primary border border-primary-subtle text-decoration-none ms-1 px-1 py-0 extra-small" title="FoliuxAI Overall Score: {{ item.overall_score }}/100 ({{ item.ai_rating }})">
-                                        <i class="fas fa-brain me-1"></i>{{ item.overall_score }}
-                                    </a>
-                                    {% endif %}
+                                    <div class="d-flex align-items-center gap-1 text-nowrap">
+                                        {% if item.in_portfolio or item.realized_profit %}
+                                        <a href="{% url 'lot_breakdown' item.instrument_id %}{% if is_family_view %}?user_id={{ target_user.id }}{% elif is_consolidated %}?user_id=consolidated{% endif %}"
+                                             class="text-primary small flex-shrink-0" title="Lot Breakdown"><i
+                                                 class="fas fa-layer-group"></i></a>
+                                        {% endif %}
+                                        <span class="stock-name-text" title="{% if item.notes %}Notes: {{ item.notes }}{% else %}{{ item.symbol }}{% endif %}" 
+                                              style="cursor: pointer; border-bottom: 1px dotted #ccc;"
+                                              onclick="openStockModal('{{ item.symbol }}')">
+                                            {{ item.name }}
+                                        </span>
+                                        {% if item.overall_score %}
+                                        <a href="{% url 'screener:company_detail' item.symbol %}" class="badge bg-primary-subtle text-primary border border-primary-subtle text-decoration-none px-1 py-0 extra-small flex-shrink-0" title="FoliuxAI Overall Score: {{ item.overall_score }}/100 ({{ item.ai_rating }})">
+                                            <i class="fas fa-brain me-1"></i>{{ item.overall_score }}
+                                        </a>
+                                        {% endif %}
+                                    </div>
                                 </td>
                                 <td>{{ item.quantity }}</td>
                                 <td>&#8377;{{ item.avg_cost|inr_format }}</td>
