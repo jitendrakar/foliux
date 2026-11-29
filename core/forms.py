@@ -47,10 +47,12 @@ class ProfileForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         # Mark mandatory fields for profile completion
-        mandatory = ['full_name', 'mobile_number', 'date_of_birth', 'profile_picture']
+        mandatory = ['full_name', 'mobile_number', 'date_of_birth']
         for field in mandatory:
             if field in self.fields:
                 self.fields[field].required = True
+        if 'profile_picture' in self.fields:
+            self.fields['profile_picture'].required = False
 
     class Meta:
         model = Profile

@@ -198,8 +198,6 @@ class Profile(models.Model):
         ]
         if not all(mandatory_fields):
             return False
-        if not self.profile_picture:
-            return False
         return True
 
     def get_max_investment(self, strategy_key):
