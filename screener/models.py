@@ -617,15 +617,16 @@ class ManagementReliabilityScore(models.Model):
     last_evaluated = models.DateTimeField(auto_now=True)
 
     # 100-Point Fundamental Evaluation Model Breakdown
-    score_mgmt_delivery = models.DecimalField(max_digits=5, decimal_places=1, default=0.0)  # Max 15
+    score_mgmt_delivery = models.DecimalField(max_digits=5, decimal_places=1, default=0.0)  # Max 10
+    score_sector_kpi = models.DecimalField(max_digits=5, decimal_places=1, default=0.0)  # Max 10 (Core Sector KPI)
     score_revenue_growth = models.DecimalField(max_digits=5, decimal_places=1, default=0.0)  # Max 10
     score_pat_growth = models.DecimalField(max_digits=5, decimal_places=1, default=0.0)  # Max 10
-    score_cash_flow = models.DecimalField(max_digits=5, decimal_places=1, default=0.0)  # Max 12
+    score_cash_flow = models.DecimalField(max_digits=5, decimal_places=1, default=0.0)  # Max 10
     score_roe_roce = models.DecimalField(max_digits=5, decimal_places=1, default=0.0)  # Max 10
     score_balance_sheet = models.DecimalField(max_digits=5, decimal_places=1, default=0.0)  # Max 10
     score_competitive_advantage = models.DecimalField(max_digits=5, decimal_places=1, default=0.0)  # Max 10
     score_capital_allocation = models.DecimalField(max_digits=5, decimal_places=1, default=0.0)  # Max 10
-    score_growth_opportunities = models.DecimalField(max_digits=5, decimal_places=1, default=0.0)  # Max 8
+    score_growth_opportunities = models.DecimalField(max_digits=5, decimal_places=1, default=0.0)  # Max 5
     score_governance = models.DecimalField(max_digits=5, decimal_places=1, default=0.0)  # Max 5
     model_score_breakdown = models.JSONField(default=dict, blank=True)
 
@@ -650,7 +651,14 @@ class ManagementReliabilityScore(models.Model):
         if self.score_mgmt_delivery and float(self.score_mgmt_delivery) > 0:
             return float(self.score_mgmt_delivery)
         b = self.get_breakdown
-        return b.get('management_delivery', {}).get('score', round(float(self.reliability_score_percent or 85.0) * 0.15, 1))
+        return b.get('management_delivery', {}).get('score', round(float(self.reliability_score_percent or 85.0) * 0.10, 1))
+
+    @property
+    def display_score_sector_kpi(self):
+        if hasattr(self, 'score_sector_kpi') and self.score_sector_kpi and float(self.score_sector_kpi) > 0:
+            return float(self.score_sector_kpi)
+        b = self.get_breakdown
+        return b.get('sector_core_kpi', {}).get('score', 8.5)
 
     @property
     def display_score_revenue_growth(self):
@@ -671,7 +679,7 @@ class ManagementReliabilityScore(models.Model):
         if self.score_cash_flow and float(self.score_cash_flow) > 0:
             return float(self.score_cash_flow)
         b = self.get_breakdown
-        return b.get('cash_flow', {}).get('score', 10.5)
+        return b.get('cash_flow', {}).get('score', 8.5)
 
     @property
     def display_score_roe_roce(self):
@@ -706,7 +714,7 @@ class ManagementReliabilityScore(models.Model):
         if self.score_growth_opportunities and float(self.score_growth_opportunities) > 0:
             return float(self.score_growth_opportunities)
         b = self.get_breakdown
-        return b.get('growth_opportunities', {}).get('score', 7.0)
+        return b.get('growth_opportunities', {}).get('score', 4.0)
 
     @property
     def display_score_governance(self):

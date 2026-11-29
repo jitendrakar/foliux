@@ -115,6 +115,7 @@ def update_company_reliability_score(company: Company) -> ManagementReliabilityS
             'ai_credibility_rating': credibility_rating,
             'overall_score': final_score_int,
             'score_mgmt_delivery': model_res['score_mgmt_delivery'],
+            'score_sector_kpi': model_res['score_sector_kpi'],
             'score_revenue_growth': model_res['score_revenue_growth'],
             'score_pat_growth': model_res['score_pat_growth'],
             'score_cash_flow': model_res['score_cash_flow'],

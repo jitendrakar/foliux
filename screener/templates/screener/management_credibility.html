@@ -393,7 +393,13 @@
         <div class="col-md-6 col-lg-3">
           <div class="p-2 border rounded-3 bg-light-subtle d-flex justify-content-between align-items-center">
             <span class="small fw-semibold text-dark"><i class="fas fa-shield-alt text-primary me-1"></i> Management integrity & guidance delivery</span>
-            <span class="badge bg-primary rounded-pill fw-bold">15 pts</span>
+            <span class="badge bg-primary rounded-pill fw-bold">10 pts</span>
+          </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+          <div class="p-2 border rounded-3 bg-primary-subtle border-primary d-flex justify-content-between align-items-center">
+            <span class="small fw-bold text-primary"><i class="fas fa-bullseye me-1"></i> Sector Core KPI delivery & benchmark</span>
+            <span class="badge bg-primary text-white rounded-pill fw-bold">10 pts</span>
           </div>
         </div>
         <div class="col-md-6 col-lg-3">
@@ -411,7 +417,7 @@
         <div class="col-md-6 col-lg-3">
           <div class="p-2 border rounded-3 bg-light-subtle d-flex justify-content-between align-items-center">
             <span class="small fw-semibold text-dark"><i class="fas fa-money-bill-wave text-info me-1"></i> Operating cash flow & free cash flow</span>
-            <span class="badge bg-info rounded-pill fw-bold">12 pts</span>
+            <span class="badge bg-info rounded-pill fw-bold">10 pts</span>
           </div>
         </div>
         <div class="col-md-6 col-lg-3">
@@ -441,7 +447,7 @@
         <div class="col-md-6 col-lg-3">
           <div class="p-2 border rounded-3 bg-light-subtle d-flex justify-content-between align-items-center">
             <span class="small fw-semibold text-dark"><i class="fas fa-rocket text-primary me-1"></i> Future growth opportunities</span>
-            <span class="badge bg-primary rounded-pill fw-bold">8 pts</span>
+            <span class="badge bg-primary rounded-pill fw-bold">5 pts</span>
           </div>
         </div>
         <div class="col-md-6 col-lg-3">
@@ -450,9 +456,9 @@
             <span class="badge bg-success rounded-pill fw-bold">5 pts</span>
           </div>
         </div>
-        <div class="col-md-12 col-lg-6">
+        <div class="col-md-6 col-lg-3">
           <div class="p-2 border rounded-3 bg-primary text-white d-flex justify-content-between align-items-center">
-            <span class="small fw-bold"><i class="fas fa-award me-1"></i> Total Ranking Benchmark</span>
+            <span class="small fw-bold"><i class="fas fa-award me-1"></i> Total Benchmark</span>
             <span class="badge bg-white text-primary rounded-pill fw-extrabold fs-7">100 Points Model Total</span>
           </div>
         </div>
@@ -606,7 +612,6 @@
           <tr>
             <th>Company</th>
             <th>Sector / Industry</th>
-            <th>Core Sector KPI</th>
             <th class="text-center">Total Guidance</th>
             <th class="text-center">Achieved</th>
             <th class="text-center">Delayed</th>
@@ -628,18 +633,6 @@
             <td>
               <div class="fw-semibold text-secondary small">{{ item.company.industry|default:"Conglomerate" }}</div>
               <div class="extra-small text-muted">{{ item.company.sector|default:"General" }}</div>
-            </td>
-            <td>
-              {% if item.company.primary_sector_kpi %}
-                <span class="badge bg-primary-subtle text-primary fw-bold mb-1">
-                  <i class="fas fa-crosshairs me-1"></i>{{ item.company.primary_sector_kpi }}
-                </span>
-                <div class="extra-small text-muted text-truncate" style="max-width: 170px;" title="{{ item.company.primary_sector_kpi_info.indicates }}">
-                  {{ item.company.primary_sector_kpi_info.indicates }}
-                </div>
-              {% else %}
-                <span class="text-muted extra-small">Multi-Factor</span>
-              {% endif %}
             </td>
             <td class="text-center fw-bold">{{ item.total_forecasts }}</td>
             <td class="text-center">
@@ -667,6 +660,8 @@
                         data-rating="{{ item.ai_credibility_rating }}"
                         data-total="{{ item.overall_score }}"
                         data-mgmt="{{ item.display_score_mgmt_delivery|floatformat:1 }}"
+                        data-kpi="{{ item.display_score_sector_kpi|floatformat:1 }}"
+                        data-kpiname="{{ item.company.primary_sector_kpi }}"
                         data-rev="{{ item.display_score_revenue_growth|floatformat:1 }}"
                         data-pat="{{ item.display_score_pat_growth|floatformat:1 }}"
                         data-cf="{{ item.display_score_cash_flow|floatformat:1 }}"
@@ -687,7 +682,7 @@
           </tr>
           {% empty %}
           <tr>
-            <td colspan="10" class="text-center text-muted py-4">No credibility ratings found matching the criteria.</td>
+            <td colspan="9" class="text-center text-muted py-4">No credibility ratings found matching the criteria.</td>
           </tr>
           {% endfor %}
         </tbody>
@@ -818,7 +813,7 @@
               <tbody>
                 <tr>
                   <td class="fw-semibold">1. Management integrity and guidance delivery</td>
-                  <td class="text-center fw-bold text-muted">15 pts</td>
+                  <td class="text-center fw-bold text-muted">10 pts</td>
                   <td class="text-center fw-extrabold text-primary" id="score-mgmt">--</td>
                   <td>
                     <div class="progress" style="height: 6px;">
@@ -826,8 +821,21 @@
                     </div>
                   </td>
                 </tr>
+                <tr class="table-info-subtle">
+                  <td class="fw-bold text-primary">
+                    2. Sector Core KPI delivery & benchmark
+                    <span id="mb-kpi-badge" class="badge bg-primary text-white ms-1 extra-small">--</span>
+                  </td>
+                  <td class="text-center fw-bold text-primary">10 pts</td>
+                  <td class="text-center fw-extrabold text-primary" id="score-kpi">--</td>
+                  <td>
+                    <div class="progress" style="height: 6px;">
+                      <div class="progress-bar bg-primary" id="bar-kpi" style="width: 0%;"></div>
+                    </div>
+                  </td>
+                </tr>
                 <tr>
-                  <td class="fw-semibold">2. Revenue growth consistency</td>
+                  <td class="fw-semibold">3. Revenue growth consistency</td>
                   <td class="text-center fw-bold text-muted">10 pts</td>
                   <td class="text-center fw-extrabold text-primary" id="score-rev">--</td>
                   <td>
@@ -837,7 +845,7 @@
                   </td>
                 </tr>
                 <tr>
-                  <td class="fw-semibold">3. PAT growth and earnings quality</td>
+                  <td class="fw-semibold">4. PAT growth and earnings quality</td>
                   <td class="text-center fw-bold text-muted">10 pts</td>
                   <td class="text-center fw-extrabold text-primary" id="score-pat">--</td>
                   <td>
@@ -847,8 +855,8 @@
                   </td>
                 </tr>
                 <tr>
-                  <td class="fw-semibold">4. Operating cash flow and free cash flow</td>
-                  <td class="text-center fw-bold text-muted">12 pts</td>
+                  <td class="fw-semibold">5. Operating cash flow and free cash flow</td>
+                  <td class="text-center fw-bold text-muted">10 pts</td>
                   <td class="text-center fw-extrabold text-primary" id="score-cf">--</td>
                   <td>
                     <div class="progress" style="height: 6px;">
@@ -857,7 +865,7 @@
                   </td>
                 </tr>
                 <tr>
-                  <td class="fw-semibold">5. Return on equity and return on capital</td>
+                  <td class="fw-semibold">6. Return on equity and return on capital</td>
                   <td class="text-center fw-bold text-muted">10 pts</td>
                   <td class="text-center fw-extrabold text-primary" id="score-roe">--</td>
                   <td>
@@ -867,7 +875,7 @@
                   </td>
                 </tr>
                 <tr>
-                  <td class="fw-semibold">6. Debt and balance-sheet strength</td>
+                  <td class="fw-semibold">7. Debt and balance-sheet strength</td>
                   <td class="text-center fw-bold text-muted">10 pts</td>
                   <td class="text-center fw-extrabold text-primary" id="score-bs">--</td>
                   <td>
@@ -877,7 +885,7 @@
                   </td>
                 </tr>
                 <tr>
-                  <td class="fw-semibold">7. Competitive advantage and market position</td>
+                  <td class="fw-semibold">8. Competitive advantage and market position</td>
                   <td class="text-center fw-bold text-muted">10 pts</td>
                   <td class="text-center fw-extrabold text-primary" id="score-moat">--</td>
                   <td>
@@ -887,7 +895,7 @@
                   </td>
                 </tr>
                 <tr>
-                  <td class="fw-semibold">8. Capital allocation and project execution</td>
+                  <td class="fw-semibold">9. Capital allocation and project execution</td>
                   <td class="text-center fw-bold text-muted">10 pts</td>
                   <td class="text-center fw-extrabold text-primary" id="score-cap">--</td>
                   <td>
@@ -897,8 +905,8 @@
                   </td>
                 </tr>
                 <tr>
-                  <td class="fw-semibold">9. Future growth opportunities</td>
-                  <td class="text-center fw-bold text-muted">8 pts</td>
+                  <td class="fw-semibold">10. Future growth opportunities</td>
+                  <td class="text-center fw-bold text-muted">5 pts</td>
                   <td class="text-center fw-extrabold text-primary" id="score-growth">--</td>
                   <td>
                     <div class="progress" style="height: 6px;">
@@ -907,7 +915,7 @@
                   </td>
                 </tr>
                 <tr>
-                  <td class="fw-semibold">10. Corporate governance and shareholder treatment</td>
+                  <td class="fw-semibold">11. Corporate governance and shareholder treatment</td>
                   <td class="text-center fw-bold text-muted">5 pts</td>
                   <td class="text-center fw-extrabold text-primary" id="score-gov">--</td>
                   <td>
@@ -969,17 +977,24 @@
         }
       }
 
-      // Update parameters & progress bars
+      // Update Core KPI badge text in modal
+      const kpiBadge = document.getElementById('mb-kpi-badge');
+      if (kpiBadge) {
+        kpiBadge.textContent = d.kpiname || 'Core KPI';
+      }
+
+      // Update parameters & progress bars (100-Point Model with Core Sector KPI)
       const params = [
-        { id: 'mgmt', weight: 15 },
+        { id: 'mgmt', weight: 10 },
+        { id: 'kpi', weight: 10 },
         { id: 'rev', weight: 10 },
         { id: 'pat', weight: 10 },
-        { id: 'cf', weight: 12 },
+        { id: 'cf', weight: 10 },
         { id: 'roe', weight: 10 },
         { id: 'bs', weight: 10 },
         { id: 'moat', weight: 10 },
         { id: 'cap', weight: 10 },
-        { id: 'growth', weight: 8 },
+        { id: 'growth', weight: 5 },
         { id: 'gov', weight: 5 }
       ];
 
