@@ -975,6 +975,8 @@ def get_recommendations(user, is_consolidated=False):
 
     # Profile for recommendation logic uses the PRIMARY user's settings even in consolidated
     profile, _ = Profile.objects.get_or_create(user=user)
+    profit_target = float(profile.equity_profit_expectation or 22.0)
+    profit_target_display = f"{profit_target:g}"
     recommendations = []
 
     for symbol, data in agg_portfolio.items():
@@ -1005,12 +1007,11 @@ def get_recommendations(user, is_consolidated=False):
         
         buy_gap_formula = (realized_profit * 0.93 - invested) + (initial_inv * factor_j * factor_i)
         
-        profit_target = float(profile.equity_profit_expectation)
         # Suppress SELL if Realized Profit > Current Investment (keep averaging instead)
         can_sell = realized_profit <= invested
         if unrealized_pct >= profit_target and can_sell:
             action = "SELL"
-            reason = f"Pft > {profit_target}%"
+            reason = f"Pft > {profit_target_display}%"
         elif -3000 <= buy_gap_formula <= 3000:
             action = "HOLD"
             reason = f"TgtCap: {buy_gap_formula:.0f}"
@@ -1077,6 +1078,8 @@ def get_recommendations(user, is_consolidated=False):
             'buy_range_low': buy_range_low,
             'buy_range_high': buy_range_high,
             'target_zone': target_zone,
+            'profit_target': profit_target,
+            'profit_target_display': profit_target_display,
         })
     
     # Add P&L-only stocks
@@ -1149,6 +1152,8 @@ def get_recommendations(user, is_consolidated=False):
                 'buy_range_low': buy_range_low,
                 'buy_range_high': buy_range_high,
                 'target_zone': target_zone,
+                'profit_target': profit_target,
+                'profit_target_display': profit_target_display,
             })
         
     # Add Strategy symbols not in portfolio or P&L
@@ -1229,6 +1234,8 @@ def get_recommendations(user, is_consolidated=False):
                 'buy_range_low': buy_range_low,
                 'buy_range_high': buy_range_high,
                 'target_zone': target_zone,
+                'profit_target': profit_target,
+                'profit_target_display': profit_target_display,
             })
             
     # Filter out Hidden Signals (only for BUY signals where quantity is 0)
