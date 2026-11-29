@@ -962,7 +962,13 @@
       const barTot = document.getElementById('bar-total');
       if (barTot) barTot.style.width = Math.min(100, parseFloat(d.total) || 0) + '%';
       const linkEl = document.getElementById('mb-profile-link');
-      if (linkEl) linkEl.href = d.url || '#';
+      if (linkEl) {
+        if (d.url) {
+          linkEl.href = d.url;
+        } else if (d.symbol) {
+          linkEl.href = '/screener/' + d.symbol.trim() + '/';
+        }
+      }
 
       // Credibility badge
       const ratingBadge = document.getElementById('mb-rating-badge');
@@ -1035,6 +1041,8 @@
           updateScoreModal(btn.dataset);
         }
       });
+    }
+
     // Real-time search filter for the 31 Sector Factorized KPIs
     const kpiSearchInput = document.getElementById('kpiSearchInput');
     if (kpiSearchInput) {
