@@ -89,35 +89,10 @@
 
   /* Open Table Layout - Keep all rows completely open like Main Dashboard */
   .screener-results-card,
-  .screener-results-card.card {
+  .screener-results-card.card,
+  .screener-results-card .screener-table-responsive,
+  .table-responsive {
     overflow: visible !important;
-  }
-
-  @media (min-width: 992px) {
-    .screener-results-card,
-    .screener-results-card.card,
-    .screener-results-card .screener-table-responsive,
-    .table-responsive {
-      overflow: visible !important;
-    }
-  }
-
-  @media (max-width: 991px) {
-    .screener-results-card,
-    .screener-results-card.card {
-      overflow: visible !important;
-    }
-
-    .screener-results-card .screener-table-responsive,
-    .table-responsive {
-      overflow-x: auto !important;
-      overflow-y: visible !important;
-      max-height: none !important;
-      height: auto !important;
-      -webkit-overflow-scrolling: touch;
-      border-radius: 12px;
-      position: relative;
-    }
   }
 
   .screener-credibility-table,
@@ -422,8 +397,7 @@
     .table-responsive {
       max-height: none !important;
       height: auto !important;
-      overflow-x: auto !important;
-      overflow-y: visible !important;
+      overflow: visible !important;
     }
 
     .screener-credibility-table,
