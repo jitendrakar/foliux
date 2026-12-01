@@ -1410,12 +1410,19 @@ def recalculate_instrument_lots(user, instrument):
             remaining_to_deduct = tx.quantity
             total_buy_value = Decimal('0')
             first_entry_date = None
-            is_intraday = False
+            is_intraday = (tx.trade_type == 'INTRADAY')
             
+            def _lot_eligible(lot):
+                if lot.remaining_quantity <= 0:
+                    return False
+                if tx.trade_type == 'INTRADAY':
+                    return lot.trade_type == 'INTRADAY' and lot.date == tx.date
+                return lot.trade_type != 'INTRADAY'
+
             # Priority 0: Manual Match (Specific Lot)
             if tx.matched_buy_id:
                 lot = next((l for l in buy_lots if l.id == tx.matched_buy_id), None)
-                if lot and lot.remaining_quantity > 0:
+                if lot and _lot_eligible(lot):
                     deduct = min(lot.remaining_quantity, remaining_to_deduct)
                     total_buy_value += Decimal(str(deduct)) * lot.price
                     lot.remaining_quantity -= deduct
@@ -1423,15 +1430,11 @@ def recalculate_instrument_lots(user, instrument):
                     if first_entry_date is None: first_entry_date = lot.date
                     if lot.date == tx.date: is_intraday = True
 
-            # Priority 1: Intraday (Same Day)
+            # Priority 1: Same-Day Match (Intraday <-> Intraday, Normal <-> same-day Normal)
             if remaining_to_deduct > 0:
-                # Find buys on the same day
-                intraday_lots = [l for l in buy_lots if l.date == tx.date and l.remaining_quantity > 0]
+                same_day_lots = [l for l in buy_lots if l.date == tx.date and _lot_eligible(l)]
                 
-                # Prioritize matching same trade_type (e.g., INTRADAY sell with INTRADAY buy)
-                intraday_lots.sort(key=lambda l: l.trade_type != tx.trade_type)
-                
-                for lot in intraday_lots:
+                for lot in same_day_lots:
                     if remaining_to_deduct <= 0: break
                     deduct = min(lot.remaining_quantity, remaining_to_deduct)
                     total_buy_value += Decimal(str(deduct)) * lot.price
@@ -1440,13 +1443,12 @@ def recalculate_instrument_lots(user, instrument):
                     if first_entry_date is None: first_entry_date = lot.date
                     is_intraday = True
 
-            # Priority 2: FIFO (Oldest)
-            # Standard FIFO only applies if it's NOT an Intraday Sell, 
-            # or if it's an Intraday Sell but we allow overflow (usually we don't for tax reasons)
+            # Priority 2: FIFO (Oldest Normal lots)
+            # Standard FIFO only applies to Normal sells and Normal buy lots
             if remaining_to_deduct > 0 and tx.trade_type != 'INTRADAY':
                 # buy_lots is already sorted by date
                 for lot in buy_lots:
-                    if lot.remaining_quantity <= 0: continue
+                    if not _lot_eligible(lot): continue
                     if remaining_to_deduct <= 0: break
                     deduct = min(lot.remaining_quantity, remaining_to_deduct)
                     total_buy_value += Decimal(str(deduct)) * lot.price
@@ -1545,11 +1547,32 @@ def execute_stock_sell(user, instrument, quantity_to_sell, price, exit_date=None
         if quantity_to_sell > available_intraday:
             raise ValidationError(f"Quantity exceeds same day bought quantity. Available to sell intraday: {available_intraday}")
     else:
-        # Normal Sell Validation
+        # Normal Sell Validation (exclude open Intraday buy lots)
         portfolio = Portfolio.objects.filter(user=user, instrument_id=instrument.id).first()
-        if not portfolio or quantity_to_sell > portfolio.quantity:
-            available = portfolio.quantity if portfolio else 0
-            raise ValidationError(f"Insufficient quantity. You have {available} units of {instrument.symbol}.")
+        open_intraday_qty = Transaction.objects.filter(
+            user=user,
+            instrument=instrument,
+            transaction_type='BUY',
+            trade_type='INTRADAY',
+            remaining_quantity__gt=0
+        ).aggregate(total=Sum('remaining_quantity'))['total'] or 0
+        available_normal = max(0, (portfolio.quantity if portfolio else 0) - open_intraday_qty)
+        if not portfolio or quantity_to_sell > available_normal:
+            raise ValidationError(f"Insufficient quantity. You have {available_normal} Normal units of {instrument.symbol}.")
+
+    if target_lot_id:
+        target_lot = Transaction.objects.filter(
+            id=target_lot_id,
+            user=user,
+            instrument=instrument,
+            transaction_type='BUY'
+        ).first()
+        if not target_lot:
+            raise ValidationError("Selected buy lot was not found.")
+        if trade_type == 'INTRADAY' and (target_lot.trade_type != 'INTRADAY' or target_lot.date != exit_date):
+            raise ValidationError("Intraday sell can only settle with a same-day Intraday buy lot.")
+        if trade_type != 'INTRADAY' and target_lot.trade_type == 'INTRADAY':
+            raise ValidationError("Intraday buy lot can only settle with an Intraday sell.")
 
     # Record Sell Transaction
     Transaction.objects.create(
@@ -1567,7 +1590,9 @@ def execute_stock_sell(user, instrument, quantity_to_sell, price, exit_date=None
     recalculate_instrument_lots(user, instrument)
     
     # Get profit from the last PnLStatement for this sell
-    pnl = PnLStatement.objects.filter(user=user, instrument=instrument, exit_date=exit_date).order_by('-id').first()
+    pnl = PnLStatement.objects.filter(
+        user=user, instrument=instrument, exit_date=exit_date, trade_type=trade_type
+    ).order_by('-id').first()
     profit = pnl.realized_profit if pnl else 0
     is_intraday_pnl = (pnl.entry_date == pnl.exit_date) if pnl else False
     

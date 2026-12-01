@@ -7,6 +7,7 @@ from core.utils import get_recommendations
 from django.views.decorators.csrf import csrf_exempt
 from .models import Instrument, Transaction, Portfolio, PnLStatement
 from django.utils import timezone
+from django.db.models import Sum
 from decimal import Decimal
 
 @csrf_exempt
@@ -138,12 +139,20 @@ def api_add_transaction(request):
             return Response({"status": "success", "message": f"Successfully bought {qty} units of {instrument.symbol}"})
 
         elif t_type == 'SELL':
-            # Verification of sufficiency
+            # Verification of sufficiency (exclude open Intraday buy lots from Normal sells)
             portfolio = Portfolio.objects.filter(user=request.user, instrument=instrument).first()
-            if not portfolio or qty > portfolio.quantity:
-                 return Response({"status": "error", "message": f"Insufficient quantity. Current: {portfolio.quantity if portfolio else 0}"}, status=400)
+            open_intraday_qty = Transaction.objects.filter(
+                user=request.user,
+                instrument=instrument,
+                transaction_type='BUY',
+                trade_type='INTRADAY',
+                remaining_quantity__gt=0
+            ).aggregate(total=Sum('remaining_quantity'))['total'] or 0
+            available_normal = max(0, (portfolio.quantity if portfolio else 0) - open_intraday_qty)
+            if not portfolio or qty > available_normal:
+                 return Response({"status": "error", "message": f"Insufficient quantity. Current Normal: {available_normal}"}, status=400)
             
-            # 1. Intraday Logic
+            # 1. Same-day Normal Logic (Intraday lots stay isolated)
             intraday_buy = Transaction.objects.filter(
                 user=request.user,
                 instrument=instrument,
@@ -151,7 +160,7 @@ def api_add_transaction(request):
                 date=transaction_date,
                 quantity=qty,
                 remaining_quantity=qty
-            ).first()
+            ).exclude(trade_type='INTRADAY').first()
 
             total_buy_value = Decimal('0')
             remaining_to_deduct = qty
@@ -164,13 +173,13 @@ def api_add_transaction(request):
                 intraday_buy.save()
                 remaining_to_deduct = 0
             else:
-                # 2. FIFO Logic
+                # 2. FIFO Logic (Normal lots only)
                 buy_txs = Transaction.objects.filter(
                     user=request.user,
                     instrument=instrument,
                     transaction_type='BUY',
                     remaining_quantity__gt=0
-                ).order_by('date', 'created_at')
+                ).exclude(trade_type='INTRADAY').order_by('date', 'created_at')
                 
                 for tx in buy_txs:
                     if remaining_to_deduct <= 0:

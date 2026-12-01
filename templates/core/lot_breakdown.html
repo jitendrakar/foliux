@@ -346,7 +346,8 @@
                                             data-lot-id="{{ rec.id }}"
                                             data-symbol="{{ instrument.symbol }}"
                                             data-max-qty="{{ rec.remaining_quantity }}"
-                                            data-price="{{ ltp|floatformat:2 }}">
+                                            data-price="{{ ltp|floatformat:2 }}"
+                                            data-trade-type="{{ rec.trade_type }}">
                                         <i class="fas fa-hand-holding-usd text-success"></i>
                                     </button>
                                     <a href="{% url 'edit_lot' rec.id %}"
@@ -427,7 +428,7 @@
                         </div>
                         <div class="col-md-6">
                             <label class="form-label small fw-bold text-muted text-uppercase">Sell Type</label>
-                            <select name="sell_type" class="form-control" required>
+                            <select name="sell_type" id="modal_sell_type" class="form-control" required>
                                 <option value="NORMAL" selected>Normal Sell</option>
                                 <option value="INTRADAY">Intraday Sell</option>
                             </select>
@@ -577,6 +578,7 @@
             var symbol = button.getAttribute('data-symbol');
             var maxQty = button.getAttribute('data-max-qty');
             var price = button.getAttribute('data-price');
+            var tradeType = button.getAttribute('data-trade-type') || 'NORMAL';
 
             // Set inputs
             document.getElementById('modal_lot_id').value = lotId;
@@ -587,6 +589,7 @@
             document.getElementById('display_max_qty').textContent = maxQty;
             document.getElementById('modal_price').value = price;
             document.getElementById('display_ltp').textContent = price;
+            document.getElementById('modal_sell_type').value = tradeType;
             
             // Set default date to today
             document.getElementById('modal_exit_date').value = new Date().toISOString().split('T')[0];

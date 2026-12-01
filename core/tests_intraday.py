@@ -147,4 +147,87 @@ class IntradayTradeTest(TestCase):
         day_older_tx = Transaction.objects.get(user=self.user, instrument=self.inst, transaction_type='BUY', date=day_older)
         self.assertEqual(day_older_tx.remaining_quantity, 50) # 60 - 10 = 50
 
+    def test_intraday_isolated_from_same_day_normal_sell(self):
+        """
+        Regression test (MON100 bug):
+        Older Normal Buy (50 @ 341.50).
+        Today: Normal Sell (35 @ 309.00) created BEFORE Intraday Buy (100 @ 303.18) & Intraday Sell (100 @ 305.93).
+        Intraday buy must settle strictly with Intraday sell; Normal sell must settle via Normal FIFO.
+        """
+        from core.utils import execute_stock_buy, execute_stock_sell, recalculate_instrument_lots
+
+        day_older = timezone.now().date() - datetime.timedelta(days=10)
+        day_today = timezone.now().date()
+
+        execute_stock_buy(self.user, self.inst, 50, Decimal('341.50'), day_older, trade_type='NORMAL')
+        # Normal sell entered before Intraday trade on the same day
+        execute_stock_sell(self.user, self.inst, 35, Decimal('309.00'), day_today, trade_type='NORMAL')
+        execute_stock_buy(self.user, self.inst, 100, Decimal('303.18'), day_today, trade_type='INTRADAY')
+        execute_stock_sell(self.user, self.inst, 100, Decimal('305.93'), day_today, trade_type='INTRADAY')
+
+        recalculate_instrument_lots(self.user, self.inst)
+
+        intraday_pnl = PnLStatement.objects.get(user=self.user, instrument=self.inst, exit_date=day_today, trade_type='INTRADAY')
+        self.assertEqual(intraday_pnl.quantity, 100)
+        self.assertEqual(intraday_pnl.buy_value, Decimal('30318.00'))
+        self.assertEqual(intraday_pnl.realized_profit, Decimal('275.00'))
+        self.assertEqual(intraday_pnl.entry_date, day_today)
+
+        normal_pnl = PnLStatement.objects.get(user=self.user, instrument=self.inst, exit_date=day_today, trade_type='NORMAL')
+        self.assertEqual(normal_pnl.quantity, 35)
+        self.assertEqual(normal_pnl.buy_value, Decimal('11952.50'))
+        self.assertEqual(normal_pnl.realized_profit, Decimal('-1137.50'))
+        self.assertEqual(normal_pnl.entry_date, day_older)
+
+        older_lot = Transaction.objects.get(user=self.user, instrument=self.inst, transaction_type='BUY', date=day_older)
+        self.assertEqual(older_lot.remaining_quantity, 15)
+
+        intraday_lot = Transaction.objects.get(user=self.user, instrument=self.inst, transaction_type='BUY', trade_type='INTRADAY')
+        self.assertEqual(intraday_lot.remaining_quantity, 0)
+
+    def test_normal_sell_cannot_use_intraday_buy_lot(self):
+        """Normal sell must reject when only Intraday buy units exist, and specific-lot mismatch must fail."""
+        from core.utils import execute_stock_buy, execute_stock_sell
+        from django.core.exceptions import ValidationError
+
+        day_today = timezone.now().date()
+        execute_stock_buy(self.user, self.inst, 100, Decimal('303.18'), day_today, trade_type='INTRADAY')
+        intraday_lot = Transaction.objects.get(user=self.user, instrument=self.inst, transaction_type='BUY', trade_type='INTRADAY')
+
+        with self.assertRaises(ValidationError):
+            execute_stock_sell(self.user, self.inst, 10, Decimal('305.00'), day_today, trade_type='NORMAL')
+
+        with self.assertRaises(ValidationError):
+            execute_stock_sell(self.user, self.inst, 10, Decimal('305.00'), day_today, target_lot_id=intraday_lot.id, trade_type='NORMAL')
+
+    def test_fifo_skips_unsettled_intraday_buy_lot(self):
+        """A later-day Normal sell via FIFO must never consume an earlier-day Intraday buy lot."""
+        from core.utils import recalculate_instrument_lots
+
+        day1 = timezone.now().date() - datetime.timedelta(days=2)
+        day2 = timezone.now().date()
+
+        intraday_buy = Transaction.objects.create(
+            user=self.user, instrument=self.inst, transaction_type='BUY',
+            trade_type='INTRADAY', quantity=10, remaining_quantity=10, price=Decimal('50'), date=day1
+        )
+        normal_buy = Transaction.objects.create(
+            user=self.user, instrument=self.inst, transaction_type='BUY',
+            trade_type='NORMAL', quantity=10, remaining_quantity=10, price=Decimal('100'), date=day1
+        )
+        Transaction.objects.create(
+            user=self.user, instrument=self.inst, transaction_type='SELL',
+            trade_type='NORMAL', quantity=10, price=Decimal('150'), date=day2
+        )
+
+        recalculate_instrument_lots(self.user, self.inst)
+
+        intraday_buy.refresh_from_db()
+        normal_buy.refresh_from_db()
+        self.assertEqual(intraday_buy.remaining_quantity, 10)
+        self.assertEqual(normal_buy.remaining_quantity, 0)
+        pnl = PnLStatement.objects.get(user=self.user, instrument=self.inst, exit_date=day2)
+        self.assertEqual(pnl.buy_value, Decimal('1000.00'))
+        self.assertEqual(pnl.realized_profit, Decimal('500.00'))
+
 
