@@ -817,7 +817,10 @@
         return (parseFloat(b.dataset.pnl) || 0) - (parseFloat(a.dataset.pnl) || 0);
     }
 
+    let currentDashboardFilter = 'ALL';
+
     function filterPortfolio(action) {
+        currentDashboardFilter = action;
         const table = document.getElementById('portfolioTable');
         const viewTitle = document.getElementById('portfolio-view-title');
         const tbody = table ? table.querySelector('tbody') : null;
@@ -844,7 +847,7 @@
         dataRows.forEach(row => {
             let show = false;
             if (action === 'ALL') {
-                show = true;
+                show = row.dataset.inPortfolio === 'true';
             } else if (action === 'FOLIUX_AI') {
                 show = (parseFloat(row.dataset.overallScore) || 0) > 0;
             } else {
@@ -862,7 +865,7 @@
         });
 
         // Sort
-        if (action === 'ALL') {
+        if (action === 'ALL' || action === 'BUY') {
             dataRows.sort((a, b) => compareReasonRows(a, b, 'desc'));
             const reasonHeader = table.querySelector('th[data-sort="reason"]');
             if (reasonHeader) {
@@ -886,9 +889,6 @@
                 if (action === 'SELL') {
                     valA = parseFloat(a.dataset.pnl) || 0;
                     valB = parseFloat(b.dataset.pnl) || 0;
-                } else if (action === 'BUY') {
-                    valA = parseFloat(a.dataset.buyGap) || 0;
-                    valB = parseFloat(b.dataset.buyGap) || 0;
                 } else if (action === 'REDUCE') {
                     valA = parseFloat(a.dataset.reduceGap) || 0;
                     valB = parseFloat(b.dataset.reduceGap) || 0;
@@ -1033,6 +1033,10 @@
         if (portfolioSearch) {
             portfolioSearch.addEventListener('input', function() {
                 const query = this.value.toLowerCase().trim();
+                if (query === '') {
+                    filterPortfolio(currentDashboardFilter);
+                    return;
+                }
                 const table = document.getElementById('portfolioTable');
                 const tbody = table ? table.querySelector('tbody') : null;
                 if (!tbody) return;
@@ -1045,7 +1049,7 @@
                 dataRows.forEach(row => {
                     const instrumentCell = row.querySelector('.col-instrument');
                     const text = instrumentCell ? instrumentCell.textContent.toLowerCase() : '';
-                    const matchesQuery = query === '' || text.includes(query);
+                    const matchesQuery = text.includes(query);
                     row.style.display = matchesQuery ? '' : 'none';
                     if (matchesQuery) visibleCount++;
                 });
@@ -1056,11 +1060,7 @@
                 
                 const viewTitle = document.getElementById('portfolio-view-title');
                 if (viewTitle) {
-                    if (query !== '') {
-                        viewTitle.innerHTML = `<i class="fas fa-search me-2"></i>Searching: <span class="text-primary fs-6">"${this.value}"</span>`;
-                    } else {
-                        viewTitle.innerHTML = '<i class="fas fa-list me-2"></i>Folio';
-                    }
+                    viewTitle.innerHTML = `<i class="fas fa-search me-2"></i>Searching: <span class="text-primary fs-6">"${this.value}"</span>`;
                 }
             });
         }

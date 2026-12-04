@@ -664,6 +664,56 @@ class DashboardDefaultSortTestCase(TestCase):
         self.assertContains(response, 'data-tgt-cap="25000"')
         self.assertContains(response, 'compareReasonRows')
 
+    def test_dashboard_hides_non_portfolio_in_all_and_sorts_buy_by_tgtcap(self):
+        from unittest.mock import patch
+
+        def _rec(symbol, action, reason, target_capital, in_portfolio=True):
+            return {
+                'symbol': symbol,
+                'name': symbol,
+                'quantity': 10 if in_portfolio else 0,
+                'avg_cost': 100 if in_portfolio else 0,
+                'ltp': 110,
+                'invested_amount': 1000 if in_portfolio else 0,
+                'current_value': 1100 if in_portfolio else 0,
+                'unrealized_pnl': 100 if in_portfolio else 0,
+                'pnl_percent': 10 if in_portfolio else 0,
+                'day_change': 1,
+                'total_day_change': 10 if in_portfolio else 0,
+                'day_change_pct': 1,
+                'previous_close': 109,
+                'action': action,
+                'reason': reason,
+                'instrument_id': 1,
+                'buy_gap': target_capital if action == 'BUY' else 0,
+                'reduce_gap': abs(target_capital) if action == 'REDUCE' else 0,
+                'target_capital': target_capital,
+                'target_qty': 0,
+                'target_qty_abs': 0,
+                'realized_profit': 0,
+                'qty_can_sell': 0,
+                'in_portfolio': in_portfolio,
+                'lot_count': 1 if in_portfolio else 0,
+                'notes': '',
+            }
+
+        sample_recs = [
+            _rec('IN_PORT_BUY', 'BUY', 'TgtCap: 8000', 8000, in_portfolio=True),
+            _rec('ETF_NOT_PORT_BUY', 'BUY', 'TgtCap: 15000', 15000, in_portfolio=False),
+            _rec('NON_PORT_HOLD', 'HOLD', 'TgtCap: 500', 500, in_portfolio=False),
+        ]
+
+        with patch('core.views.get_recommendations', return_value=(sample_recs, {}, {})), \
+             patch('core.views.fetch_strategy_stocks', return_value={}):
+            response = self.client.get('/dashboard/')
+
+        self.assertEqual(response.status_code, 200)
+        buy_symbols = [r['symbol'] for r in response.context['buy_recommendations']]
+        self.assertEqual(buy_symbols, ['ETF_NOT_PORT_BUY', 'IN_PORT_BUY'])
+        self.assertContains(response, 'data-in-portfolio="false"')
+        self.assertContains(response, "row.dataset.inPortfolio === 'true'")
+        self.assertContains(response, "action === 'ALL' || action === 'BUY'")
+
 
 class InvestorTypeMultiplierTests(TestCase):
     def setUp(self):

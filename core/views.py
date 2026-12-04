@@ -2185,9 +2185,14 @@ def dashboard(request):
     sell_recommendations = [r for r in recommendations if r['action'] == 'SELL']
     sell_recommendations.sort(key=lambda x: x['unrealized_pnl'], reverse=True)
 
-    # 2. Buy Recommendations: Only BUY actions, sorted by buy_gap desc
+    # 2. Buy Recommendations: Only BUY actions, sorted by TgtCap (target_capital) desc
     buy_recommendations = [r for r in recommendations if r['action'] == 'BUY']
-    buy_recommendations.sort(key=lambda x: x['buy_gap'], reverse=True)
+    buy_recommendations.sort(
+        key=lambda x: (
+            0 if 'TgtCap' in (x.get('reason') or '') else 1,
+            -(x.get('target_capital') or 0),
+        )
+    )
 
     # 3. Reduce Recommendations: Only REDUCE actions, sorted by reduce_gap desc
     reduce_sigs = [r for r in recommendations if r['action'] == 'REDUCE']
